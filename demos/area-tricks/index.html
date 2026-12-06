@@ -307,6 +307,7 @@
         <div class="rd"><div class="k">拼成的正方形边长</div><div class="v" id="labSideOut">10.00</div></div>
         <div class="rd"><div class="k">平移进度</div><div class="v" id="labProgress">0%</div></div>
       </div>
+      <p class="note" id="labWarn" style="display:none;background:#ffeef1;border-color:#f7b;color:#b03a56;font-weight:700"></p>
       <p class="note" id="labNote">🔍 现在 t = 4：凸块 A = (10 − 4) × 4 = <b>24 m²</b>，凹口 = 4 × 6 = <b>24 m²</b>，两块一样大，A 转 90° 正好补满！拼完：主体 52 + A 24 = <b>76 m²</b> = L 形面积 100 − 24。</p>
     </div>
   </section>
@@ -703,16 +704,76 @@ function labGeometry() {
   };
 }
 function labApplyTransform(g, progress) {
-  var p = smoothstep(progress);
-  var S = g.S, N = g.N, t = g.t, oA = g.oA, hole = g.hole;
-  /* 主体：底条 + 左侧块 不动；A: (t,0) 起宽 oA 高 N，绕中心转 90° 并挪进凹口 */
-  var cx0 = t + oA / 2, cy0 = N / 2;
-  var cx1 = hole.x + hole.w / 2, cy1 = hole.y + hole.h / 2;
-  var cx = lerp(cx0, cx1, p), cy = lerp(cy0, cy1, p);
-  var rot = (Math.PI / 2) * p, cos = Math.cos(rot), sin = Math.sin(rot);
-  function AW(dx, dy) { return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos]; }
-  var AP = [AW(-oA / 2, -N / 2), AW(oA / 2, -N / 2), AW(oA / 2, N / 2), AW(-oA / 2, N / 2)];
-  return { p: p, mainRects: g.mainRects, mainTris: [], A: AP, aCenter: [cx, cy], aRot: rot };
+  var N = g.N, t = g.t, oA = g.oA, hole = g.hole;
+  var p = clamp(progress, 0, 1);
+  var e = smoothstep(p);
+
+  /* 起点：A0 = (t,0)-(t+oA,N)，刚体矩形，不改变形状（面积恒为 oA×N）。 */
+  var A0 = [[t, 0], [t + oA, 0], [t + oA, N], [t, N]];
+  var c0 = [t + oA / 2, N / 2];
+
+  /* 终点：A 绕自身中心转 90°（宽高互换 → 变成 N × oA 的矩形），
+     再把它的「包围盒左上角」平移到 hole 的左上角。
+     t = N 且 oA = W 时，旋转后的矩形恰好 N×oA = W×(S−N) = hole，严丝合缝。 */
+  var ang = (Math.PI / 2) * e;
+  var cos = Math.cos(ang), sin = Math.sin(ang);
+
+  /* 旋转后的包围盒（相对块中心的半宽/半高），e=1 时半宽=N/2、半高=oA/2 */
+  var hw = (oA * Math.abs(cos) + N * Math.abs(sin)) / 2;
+  var hh = (oA * Math.abs(sin) + N * Math.abs(cos)) / 2;
+
+  /* 终点中心：把旋转后矩形的包围盒「贴」进 hole 左侧：
+       - 水平：左边缘对齐 hole.x（保证落在凹口列内）
+       - 垂直：A 比凹口矮时底部对齐 hole.y；比凹口高时顶部对齐 hole 顶。
+     只有尺寸完全一致（t = N、oA = W）时盒子才与 hole 严格重合。 */
+  var boxH = 2 * hh;
+  /* 垂直贴底：一旦 A 比凹口高，就让它向下探出（y<0）——绝对不允许。
+     统一贴底：yTop 先取 hole.y；若 boxH 超出 hole.h，则改为「向上伸出」也不许，
+     于是改为居中后夹紧到 hole 范围内，并把中心限制成 y ≥ hh（保证 minY ≥ 0）。 */
+  var yTop = hole.y;
+  var cy1 = Math.max(yTop + hh, hh);           /* 先贴底，再保证不越过 y=0 */
+  var c1 = [hole.x + hw, cy1];
+  var cx = lerp(c0[0], c1[0], e), cy = lerp(c0[1], c1[1], e);
+
+  var AP = [];
+  for (var i = 0; i < 4; i++) {
+    var lx = A0[i][0] - c0[0], ly = A0[i][1] - c0[1];
+    var ax = cx + lx * cos - ly * sin;
+    var ay = cy + lx * sin + ly * cos;
+    /* 世界坐标 y 不允许为负：旋转带来的 -1e-16 级浮点残差夹到 0 */
+    if (ay < 0 && ay > -1e-9) ay = 0;
+    AP.push([ax, ay]);
+  }
+
+  var bnd = boundsOf(AP);
+  /* 自证：p >= 1 时 A 的轴对齐包围盒必须与 hole 重合（误差 < 1e-6） */
+  var fit = labFitError(g, { bounds: bnd });
+  var maxErr = Math.max(fit.x0, fit.y0, fit.x1, fit.y1);
+  return {
+    p: p, e: e, mainRects: g.mainRects, mainTris: [],
+    A: AP, aCenter: [cx, cy], aRot: ang,
+    bounds: bnd,
+    fitErr: fit, fitMaxErr: maxErr,
+    assembled: (p >= 1 && maxErr < 1e-6),
+    minY: bnd.y0
+  };
+}
+function boundsOf(pts) {
+  var xs = pts.map(function (q) { return q[0]; });
+  var ys = pts.map(function (q) { return q[1]; });
+  /* +0 归一化：避免 -0 在日志/断言里显示成 -0.000000 */
+  function z(v) { return v === 0 ? 0 : v; }
+  return { x0: z(Math.min.apply(null, xs)), y0: z(Math.min.apply(null, ys)),
+           x1: z(Math.max.apply(null, xs)), y1: z(Math.max.apply(null, ys)) };
+}
+/* 自证：p=1 时 A 的轴对齐包围盒与 hole 的误差 */
+function labFitError(g, tr) {
+  var hb = { x0: g.hole.x, y0: g.hole.y, x1: g.hole.x + g.hole.w, y1: g.hole.y + g.hole.h };
+  var b = tr.bounds;
+  return {
+    x0: Math.abs(b.x0 - hb.x0), y0: Math.abs(b.y0 - hb.y0),
+    x1: Math.abs(b.x1 - hb.x1), y1: Math.abs(b.y1 - hb.y1)
+  };
 }
 function fillWorldRects(ctx, rects, color) {
   ctx.save(); ctx.fillStyle = color;
@@ -743,9 +804,28 @@ function fillWorldTris(ctx, tris) {
   ctx.restore();
 }
 
+
+/* 面板级警示条：空字符串 = 隐藏 */
+function labWarn(text) {
+  var el = $id('labWarn');
+  if (!el) return;
+  if (text) { el.textContent = text; el.style.display = 'block'; }
+  else { el.textContent = ''; el.style.display = 'none'; }
+}
 function labDraw() {
   var cv = $id('labCanvas'), s = canvasSetup(cv), ctx = s.ctx, W = s.W, H = s.H;
   var g = labGeometry(), tr = labApplyTransform(g, LAB.phase);
+  /* 自证断言：动画跑到 100% 且 t 满足拼合条件，却没能严丝合缝 → 控制台报错 + 面板警示 */
+  if (LAB.phase >= 1 && g.fits && !tr.assembled) {
+    var msg = 'LAB GEOMETRY FAIL: A bbox ' + JSON.stringify(tr.bounds) +
+              ' vs hole ' + JSON.stringify({ x: g.hole.x, y: g.hole.y, w: g.hole.w, h: g.hole.h }) +
+              ' err ' + JSON.stringify(tr.fitErr);
+    if (!LAB._errShown) { console.error(msg); LAB._errShown = true; }
+    labWarn('⚠️ 几何自检失败：凸块 A 没有与凹口重合（误差 ' + tr.fitMaxErr.toFixed(6) + ' m），请报告这个问题。');
+  } else if (LAB._errShown && tr.assembled) {
+    LAB._errShown = false;
+    labWarn('');
+  }
   ctx.clearRect(0, 0, W, H);
   if (LAB.grid) gridLines(ctx, W, H, LAB_PX, '#eef0f8');
 
@@ -832,7 +912,15 @@ function labDraw() {
   if (!narrow) {
     ctx.fillStyle = '#6b6b7e'; ctx.font = '13px sans-serif';
     ctx.fillText('S前 = S后 = ' + fmt(g.before, 2) + ' m²', W - 16, 50);
-    ctx.fillText('拼成 ' + g.after.w + ' × ' + g.after.h + ' 的长方形', W - 16, 70);
+    if (tr.assembled) {
+      ctx.fillStyle = '#11966b';
+      ctx.fillText('✅ 拼成 ' + g.after.w + ' × ' + g.after.h + ' 的正方形', W - 16, 70);
+    } else if (LAB.phase >= 1) {
+      ctx.fillStyle = '#c03a56';
+      ctx.fillText('⚠️ 未拼合（A ' + fmt(g.oA, 1) + '×' + fmt(g.N, 1) + ' ≠ 凹口 ' + g.W + '×' + (g.S - g.N) + '）', W - 16, 70);
+    } else {
+      ctx.fillText('拼合后 → ' + g.after.w + ' × ' + g.after.h + ' 的正方形', W - 16, 70);
+    }
   }
   ctx.restore();
 }
@@ -1592,6 +1680,13 @@ requestAnimationFrame(mainFrame);
 /* 供自检使用：暴露关键几何，便于在控制台/无头浏览器中核对面积守恒 */
 window.__areaTricks = {
   lab: labGeometry,
+  /* 只读测试钩子：给定进度返回变换后的凸块几何（用于几何断言，不改变页面状态） */
+  transform: function (progress) {
+    var g = labGeometry();
+    var tr = labApplyTransform(g, progress === undefined ? LAB.phase : progress);
+    return { A: tr.A, bounds: tr.bounds, fitErr: tr.fitErr, fitMaxErr: tr.fitMaxErr,
+             assembled: tr.assembled, minY: tr.minY, hole: g.hole, oA: g.oA, N: g.N };
+  },
   /* 面积守恒：主体 + 凸块 A 恒等于 L 形真实面积 S² − W·(S−N) */
   labAreaCheck: function () {
     var g = labGeometry();
