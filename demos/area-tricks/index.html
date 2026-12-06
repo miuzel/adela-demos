@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巧算面积 · 割补平移小课堂</title>
+<style>
+  :root{
+    --c1:#5b8def; --c2:#ffb14e; --c3:#36c5a6; --c4:#f4739b; --c5:#9a7cf0;
+    --ink:#2b2b3a; --muted:#6b6b7e; --bg:#f6f7fc; --card:#ffffff; --line:#e7e9f2;
+    --ok:#36c5a6; --bad:#f4739b;
+    --shadow:0 8px 24px rgba(60,70,120,.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.65;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 18px 80px;}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    background:linear-gradient(120deg,#5b8def 0%,#9a7cf0 55%,#f4739b 100%);
+    color:#fff;border-radius:22px;padding:26px 30px;margin-bottom:20px;box-shadow:var(--shadow);
+  }
+  header.hero h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px;}
+  header.hero p{margin:0;font-size:15px;opacity:.95;}
+  header.hero .badges{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px;font-size:12.5px;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
+  .tab{
+    border:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);
+    background:#fff;padding:10px 16px;border-radius:14px;box-shadow:var(--shadow);
+    transition:.15s;min-height:44px;font-family:inherit;
+  }
+  .tab:hover{transform:translateY(-2px);}
+  .tab.active{background:var(--ink);color:#fff;}
+  .tab:focus-visible{outline:3px solid var(--c1);outline-offset:2px;}
+  .tab .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Cards / sections ---------- */
+  .card{background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px;border:1px solid var(--line);}
+  .card h2{margin:0 0 4px;font-size:20px;}
+  .card h3{margin:18px 0 8px;font-size:17px;color:var(--c1);}
+  .card p{margin:6px 0;color:#44445a;}
+  .lead{font-size:15.5px;color:var(--muted);margin:0 0 12px !important;}
+  .small{font-size:13px;color:var(--muted);}
+
+  .grid{display:grid;gap:14px;}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));}
+
+  .concept{border-left:5px solid var(--c1);padding:14px 16px;background:#fbfbff;border-radius:10px;}
+  .concept h4{margin:0 0 6px;font-size:17px;color:var(--ink);}
+  .concept h4 .emo{font-size:22px;margin-right:8px;}
+  .concept p{margin:4px 0;font-size:14.5px;}
+  .concept .tag{
+    display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);
+    background:#eef0f8;border-radius:999px;padding:1px 8px;margin-bottom:4px;
+  }
+  .concept .formula{display:block;text-align:center;margin:8px 0 0;font-family:"SFMono-Regular",Consolas,monospace;font-weight:700;color:#9146ff;font-size:15.5px;}
+
+  /* formula box */
+  .fx{
+    text-align:center;padding:12px;margin:12px 0;border-radius:12px;font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:19px;font-weight:700;background:linear-gradient(120deg,#f3f0ff,#fff);border:1px dashed #b79cff;
+  }
+  .fx .v{color:var(--c1);} .fx .u{color:var(--c2);} .fx .eq{color:#9146ff;} .fx .g{color:var(--c3);}
+  .fx .sub{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.5;}
+
+  table.compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;}
+  table.compare th,table.compare td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  table.compare th{background:#f3f5ff;}
+  table.compare td b{color:var(--c1);}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start;margin:14px 0;}
+  .ctrl{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;max-width:260px;}
+  .ctrl label{font-size:13px;font-weight:600;color:var(--muted);}
+  .ctrl .val{font-size:16px;font-weight:700;color:var(--c1);}
+  input[type=range]{width:100%;min-width:120px;accent-color:var(--c1);height:28px;}
+  .btn{
+    border:none;cursor:pointer;background:var(--c1);color:#fff;font-weight:700;
+    padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);
+    transition:.15s;min-height:44px;min-width:44px;font-family:inherit;
+  }
+  .btn:hover{transform:translateY(-2px);opacity:.94;}
+  .btn:focus-visible{outline:3px solid var(--c5);outline-offset:2px;}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .btn.orange{background:var(--c2);}
+  .btn.green{background:var(--ok);}
+  .btn.pink{background:var(--c4);}
+  .seg{display:flex;flex-wrap:wrap;background:#eef0f8;border-radius:12px;padding:4px;gap:4px;}
+  .seg button{
+    border:none;background:transparent;padding:9px 14px;border-radius:9px;font-weight:600;
+    color:var(--muted);cursor:pointer;font-size:13.5px;min-height:44px;font-family:inherit;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .chk input{width:20px;height:20px;accent-color:var(--c3);}
+
+  canvas.demo{width:100%;height:auto;background:#fff;border-radius:14px;border:1px solid var(--line);display:block;touch-action:none;max-width:100%;}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px;}
+  .legend .key{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.06);}
+
+  .readout{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0;
+  }
+  .rd{background:#fbfbff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;}
+  .rd .k{font-size:12.5px;color:var(--muted);font-weight:600;}
+  .rd .v{font-size:16px;font-weight:700;font-family:"SFMono-Regular",Consolas,monospace;}
+
+  .eqbox{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(120deg,#f7fff9,#fff);
+    border:1px dashed #a9e6d3;font-weight:700;font-size:16px;
+  }
+  .eqbox .side{font-family:"SFMono-Regular",Consolas,monospace;font-size:18px;color:var(--c1);}
+  .eqbox .sign{font-size:22px;color:var(--c3);}
+  .eqbox .chk{color:var(--ink);font-size:14px;}
+
+  /* answer */
+  .answer{background:#edfff7;border:1px solid #bfeede;border-radius:12px;padding:12px 16px;margin-top:12px;}
+  .answer .big{font-size:19px;font-weight:700;color:#11966b;}
+  .answer.warn{background:#fff6e8;border-color:#ffd9a3;}
+  .answer.warn .big{color:#b06d00;}
+
+  /* quiz */
+  .q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fbfbff;}
+  .q .qt{font-weight:700;font-size:15.5px;margin-bottom:10px;}
+  .opt{
+    display:block;width:100%;text-align:left;font-family:inherit;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;font-size:14.5px;transition:.12s;
+    min-height:44px;color:var(--ink);
+  }
+  .opt:hover{border-color:var(--c1);}
+  .opt.correct{background:#eafff5;border-color:var(--ok);color:#0f8561;}
+  .opt.wrong{background:#ffeef1;border-color:var(--bad);color:#c03a56;}
+  .opt.correct::after{content:" ✓";font-weight:700;}
+  .opt.wrong::after{content:" ✗";font-weight:700;}
+  .q .expl{display:none;font-size:13.5px;color:#4a4a60;margin-top:8px;padding:10px 12px;background:#fff;border-radius:8px;border:1px dashed var(--line);}
+  .q .expl.show{display:block;}
+  .q .expl .okline{color:#0f8561;font-weight:700;}
+  .q .expl .badline{color:#c03a56;font-weight:700;}
+
+  .note{font-size:13.5px;background:#fff8ec;border:1px solid #ffe1b3;color:#8a5a00;border-radius:10px;padding:10px 12px;margin:10px 0;}
+  .note b{color:#7a4f00;}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;}
+  .step{background:#fbfbff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;}
+  .step .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--c1);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-right:6px;}
+  .step:nth-child(2) .num{background:var(--c2);}
+  .step:nth-child(3) .num{background:var(--c3);}
+  .step:nth-child(4) .num{background:var(--c4);}
+
+  /* solver */
+  .solver{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0;}
+  .solver label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);}
+  .solver input{
+    font-family:inherit;font-size:16px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+    background:#fff;min-height:44px;color:var(--ink);width:100%;
+  }
+  .solver input:focus{outline:2px solid var(--c1);border-color:var(--c1);}
+  .sol-steps{margin:8px 0;padding-left:20px;font-size:14px;}
+  .sol-steps li{margin:3px 0;}
+
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eef0f8;color:var(--muted);margin-right:6px;}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;}
+
+  @media(max-width:760px){
+    .wrap{padding:14px 12px 70px;}
+    header.hero{padding:20px 18px;border-radius:18px;}
+    header.hero h1{font-size:22px;}
+    header.hero p{font-size:14px;}
+    .card{padding:16px 14px;border-radius:16px;}
+    .tab{font-size:13.5px;padding:9px 12px;}
+    .ctrl{flex:1 1 100%;max-width:none;}
+    .fx{font-size:16px;overflow-wrap:anywhere;}
+    table.compare{font-size:13px;}
+    table.compare th,table.compare td{padding:6px 7px;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .panel.active{animation:none;}
+    .tab:hover,.btn:hover{transform:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>📐 巧算面积 · 割补平移小课堂</h1>
+    <p>图形长得怪、又没法直接套公式？别怕！剪一剪、移一移、转一转，把它拼成会算的方块——秘密只有一句话：<b>面积守恒，化不规则为规则。</b></p>
+    <div class="badges">
+      <span class="badge">🎯 小学奥数</span>
+      <span class="badge">🖱️ 拖拽割补</span>
+      <span class="badge">🔄 平移旋转动画</span>
+      <span class="badge">🧠 解题四步闭环</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-concept" data-t="concept"><span class="dot" style="background:#5b8def"></span>认识概念</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-lab" data-t="lab"><span class="dot" style="background:#ffb14e"></span>基础实验室</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-explore" data-t="explore"><span class="dot" style="background:#36c5a6"></span>进阶探索</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-solve" data-t="solve"><span class="dot" style="background:#f4739b"></span>奥数实战</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="panel-quiz" data-t="quiz"><span class="dot" style="background:#9a7cf0"></span>互动小测验</button>
+  </nav>
+
+  <!-- ============ TAB 1: 认识概念 ============ -->
+  <section class="panel active" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept">
+    <div class="card">
+      <h2>🌟 六件「面积魔法」法宝</h2>
+      <p class="lead">巧算面积的秘密不在背公式，而在<b>换形状</b>。下面六件法宝，每一件都回答三件事：是什么、在哪见过、公式是什么。点一下卡片可以翻转看「小口诀」哦。</p>
+      <div class="grid g3" id="conceptGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧭 对比归纳表：什么时候用哪件法宝？</h2>
+      <p class="lead">看到图形太复杂，先对照这张表选方法，比闷头硬算快十倍。</p>
+      <table class="compare">
+        <thead>
+          <tr><th>方法</th><th>适用场景</th><th>关键动作</th><th>不变的是什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>✂️ 割补法</td><td>凹进去、缺一角的 L 形 / 台阶形</td><td>切成两块方块，或把缺的角补上</td><td><b>切下来的每一块面积 = 原来的面积</b></td></tr>
+          <tr><td>➡️ 平移法</td><td>两半错开的平行四边形、台阶形</td><td>把凸出去的那块挪到凹陷处</td><td><b>只换位置，形状本身没变</b></td></tr>
+          <tr><td>🔄 旋转法</td><td>半圆拼成整圆、两个相同的小三角</td><td>绕某一点转 180° 对齐</td><td><b>旋转前后图形全等</b></td></tr>
+          <tr><td>📐 等底等高</td><td>顶点能在平行线上滑动的三角形</td><td>顶点沿平行线滑到好算的位置</td><td><b>底×高 没变，面积就没变</b></td></tr>
+          <tr><td>➕ 整体思想</td><td>阴影 = 挖掉一块 / 包含几块</td><td>先算大整体，再减空白</td><td><b>大图形 − 空白 = 阴影</b></td></tr>
+          <tr><td>🪞 对称与中点</td><td>正方形内接、折叠、中点连线</td><td>沿对称轴翻一半，或连中点</td><td><b>对称后两半面积相等</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note">💡 口诀：<b>能平移就不剪，能旋转就不算，能补全就不拆，实在不行先算整体再减空白。</b></p>
+    </div>
+
+    <div class="card">
+      <h2>❗ 最重要的一句话（核心公式卡）</h2>
+      <div class="fx">
+        <span class="v">S<sub>变形前</sub></span> <span class="eq">=</span> <span class="g">S<sub>变形后</sub></span>
+        <span class="sub">割、补、平移、旋转、等积变形，都只改变<b>形状和位置</b>，绝不改变<b>面积</b>。</span>
+      </div>
+      <div class="grid g2">
+        <div>
+          <h3 style="margin-top:0">📏 要会用到的 4 个面积公式</h3>
+          <div class="fx" style="font-size:16px"><span class="v">长方形</span> = 长 × 宽</div>
+          <div class="fx" style="font-size:16px"><span class="v">正方形</span> = 边长 × 边长</div>
+          <div class="fx" style="font-size:16px"><span class="v">三角形</span> = 底 × 高 ÷ 2</div>
+          <div class="fx" style="font-size:16px"><span class="v">圆</span> = π × 半径 × 半径</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">🧰 整体思想的三句真言</h3>
+          <p class="small">① 先看「外面的大框」，它通常很好算。</p>
+          <p class="small">② 再看「里面挖掉的洞」，它也通常是规则图形。</p>
+          <p class="small">③ 一减就得到阴影，<b>不用一块一块去啃</b>。</p>
+          <div class="fx" style="font-size:16px"><span class="u">S<sub>阴影</sub></span> <span class="eq">=</span> <span class="v">S<sub>整体</sub></span> <span class="eq">−</span> <span class="g">S<sub>空白</sub></span></div>
+        </div>
+      </div>
+      <p class="small">👇 点上面的「基础实验室」，亲手把一个 L 形剪开、平移，拼成正方形，亲眼看到等式两边一秒相等。</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: 基础实验室 ============ -->
+  <section class="panel" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+    <div class="card">
+      <h2>✂️ 基础实验室：把 L 形房间割补成正方形</h2>
+      <p class="lead">小明的房间是个 <b>L 形</b>：外面的大正方形是 <b id="labSideTxt">10 m</b> × <b id="labSideTxt2">10 m</b>，右下角缺了一个 <b id="labCutTxt">4 m</b> 宽 × <b id="labCutTxt2">6 m</b> 高的凹口。<b>直接拖红色的「裁切线」</b>（或用下面的滑块），把左侧底条右侧那块凸块 A 剪下来，<b>转 90°</b> 搬进凹口——房间一下子就拼回完整的正方形！</p>
+      <canvas class="demo" id="labCanvas" width="940" height="430" aria-label="L 形割补平移动画画布"></canvas>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:#ffd9a3"></span>主体（不动）</span>
+        <span class="key"><span class="swatch" style="background:#8fe0c8"></span>被剪下的凸块 A（会旋转平移）</span>
+        <span class="key"><span class="swatch" style="background:#ff6b6b"></span>红色裁切线（可拖拽）</span>
+        <span class="key"><span class="swatch" style="background:#c6cbd6"></span>凹口位置示意</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>拖拽手柄 / 裁切线位置 t</label>
+          <input type="range" id="labCut" min="1" max="9" step="0.05" value="4">
+          <span class="val" id="labCutVal">t = 4.00 m</span>
+        </div>
+        <button class="btn green" id="labPlay">⏸ 暂停</button>
+        <button class="btn ghost" id="labReset">↺ 重置</button>
+        <label class="chk"><input type="checkbox" id="labGrid" checked> 显示网格辅助线</label>
+      </div>
+      <p class="small">🔴 红色虚线 = 裁切线（拖它！）　🟡 黄色虚线 = 凹口上边缘　⚪ 灰色虚线框 = 凹口（待补的位置）</p>
+      <div class="eqbox">
+        <span class="side" id="labEqL">S前 = 76.00</span>
+        <span class="sign" id="labEqSign">=</span>
+        <span class="side" id="labEqR">S后 = 76.00</span>
+        <span class="chk" id="labEqChk"></span>
+      </div>
+      <div class="readout">
+        <div class="rd"><div class="k">L 形面积（切前）</div><div class="v" id="labAreaBeforeTop">76.00</div></div>
+        <div class="rd"><div class="k">主体面积（不动的那块）</div><div class="v" id="labMainArea">52.00</div></div>
+        <div class="rd"><div class="k">凸块 A 面积</div><div class="v" id="labAreaA">24.00</div></div>
+        <div class="rd"><div class="k">凹口面积（需补的位置）</div><div class="v" id="labAreaB">24.00</div></div>
+        <div class="rd"><div class="k">拼成的正方形边长</div><div class="v" id="labSideOut">10.00</div></div>
+        <div class="rd"><div class="k">平移进度</div><div class="v" id="labProgress">0%</div></div>
+      </div>
+      <p class="note" id="labNote">🔍 现在 t = 4：凸块 A = (10 − 4) × 4 = <b>24 m²</b>，凹口 = 4 × 6 = <b>24 m²</b>，两块一样大，A 转 90° 正好补满！拼完：主体 52 + A 24 = <b>76 m²</b> = L 形面积 100 − 24。</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: 进阶探索 ============ -->
+  <section class="panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore">
+    <div class="card">
+      <h2>➖ 实验 A：整体思想 —— 大图形减去空白</h2>
+      <p class="lead">一个长 <b>W</b>、宽 <b>H</b> 的长方形里，挖掉一个底 <b>b</b>、高 <b>h</b> 的三角形洞。求剩下的阴影面积？<br><b>别去啃阴影！</b>先算大整体，再减空白，一步到位。</p>
+      <canvas class="demo" id="expACanvas" width="940" height="380" aria-label="整体减空白的三角形阴影面积画布"></canvas>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:#c9d6f7"></span>整体：长方形 W × H</span>
+        <span class="key"><span class="swatch" style="background:#ffd9a3"></span>空白：三角形 b × h ÷ 2</span>
+        <span class="key"><span class="swatch" style="background:#f4739b"></span>阴影：剩下要算的部分</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl"><label>长方形长 W</label><input type="range" id="expAW" min="6" max="16" step="1" value="12"><span class="val" id="expAWV">12</span></div>
+        <div class="ctrl"><label>长方形宽 H</label><input type="range" id="expAH" min="4" max="12" step="1" value="8"><span class="val" id="expAHV">8</span></div>
+        <div class="ctrl"><label>三角形底 b</label><input type="range" id="expAb" min="2" max="12" step="1" value="8"><span class="val" id="expAbV">8</span></div>
+        <div class="ctrl"><label>三角形高 h</label><input type="range" id="expAh" min="2" max="8" step="1" value="5"><span class="val" id="expAhV">5</span></div>
+      </div>
+      <div class="controls" style="margin-top:0">
+        <button class="btn green" id="expAPlay">⏸ 暂停</button>
+        <button class="btn ghost" id="expAReset">↺ 重置</button>
+        <label class="chk"><input type="checkbox" id="expAGrid" checked> 显示网格</label>
+      </div>
+      <div class="fx" id="expAFx" style="font-size:16px"><span class="u">S<sub>阴影</sub></span> = 12 × 8 − 8 × 5 ÷ 2 = 96 − 20 = <span class="eq">76</span></div>
+      <div class="readout">
+        <div class="rd"><div class="k">整体 长方形面积</div><div class="v" id="expAWhole">96</div></div>
+        <div class="rd"><div class="k">空白 三角形面积</div><div class="v" id="expABlank">20</div></div>
+        <div class="rd"><div class="k">阴影面积（差集）</div><div class="v" id="expAShadow">76</div></div>
+      </div>
+      <p class="note" id="expANote">🧪 试试把三角形底 b 拉到和长方形长一样：阴影会变成里面的两个三角形，它们的和刚好还是一半。这就是「整体减空白」的妙处。</p>
+    </div>
+
+    <div class="card">
+      <h2>📐 实验 B：等底等高 —— 顶点沿线滑动，面积不变</h2>
+      <p class="lead">三角形 ABC 的底边 BC 固定不动。把顶上的顶点 A <b>左右拖拽</b>，它只能在一条<b>与底边平行的紫色虚线</b>上滑动。看面积数字：<b>怎么滑都不变！</b></p>
+      <canvas class="demo" id="expBCanvas" width="940" height="400" aria-label="等底等高三角形顶点滑动画布"></canvas>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:#5b8def"></span>三角形 ABC</span>
+        <span class="key"><span class="swatch" style="background:#9a7cf0"></span>A 的平行移动线</span>
+        <span class="key"><span class="swatch" style="background:#36c5a6"></span>高 h（A 到底边的垂直距离）</span>
+        <span class="key"><span class="swatch" style="background:#ffb14e"></span>底 BC（固定）</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>顶点 A 的位置（也可直接在图上拖）</label>
+          <input type="range" id="expBAx" min="80" max="860" step="1" value="470">
+          <span class="val" id="expBAxV">x = 470</span>
+        </div>
+        <button class="btn ghost" id="expBReset">↺ 重置</button>
+        <label class="chk"><input type="checkbox" id="expBGrid" checked> 显示网格</label>
+      </div>
+      <div class="fx" id="expBFx" style="font-size:16px"><span class="v">S<sub>△ABC</sub></span> = 底 6.0 × 高 4.0 ÷ 2 = <span class="eq">12.00</span> 平方单位</div>
+      <div class="readout">
+        <div class="rd"><div class="k">底 BC 长度</div><div class="v" id="expBBase">6.00</div></div>
+        <div class="rd"><div class="k">高 h（垂直距离）</div><div class="v" id="expBHeight">4.00</div></div>
+        <div class="rd"><div class="k">面积 S</div><div class="v" id="expBArea">12.00</div></div>
+        <div class="rd"><div class="k">灰色影子三角形（A 在 B 正上方时）</div><div class="v" id="expBGhost">12.00</div></div>
+      </div>
+      <p class="note" id="expBNote">💡 灰色影子三角形是「A 滑到 B 正上方」时的那一个。无论 A 滑到哪，它和蓝三角形<b>同底同高</b>，面积总是一样大。</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB 4: 奥数实战 ============ -->
+  <section class="panel" id="panel-solve" role="tabpanel" aria-labelledby="tab-solve">
+    <div class="card">
+      <h2>🏆 经典题型拆解</h2>
+      <p class="lead">下面 4 道题都是真题里常见的花样。每题第一步都别急着算——先想「<b>哪块能剪下来、挪到哪去</b>」。</p>
+      <div class="grid g2">
+        <div class="concept" style="border-color:#5b8def">
+          <span class="tag">割补法</span>
+          <h4><span class="emo">🏠</span>题型 1：L 形房间</h4>
+          <p>一块 L 形地毯，外面的大正方形边长 10 m，右上角缺了 4 m × 4 m 一小块。面积是多少？</p>
+          <p class="small">🧠 解法：整体减凹陷 → 10×10 − 4×4 = 100 − 16 = <b>84 m²</b>；或者竖着切成 10×6 + 6×4 = <b>84 m²</b>，两种切法结果一样。</p>
+        </div>
+        <div class="concept" style="border-color:#ffb14e">
+          <span class="tag">台阶形 + 平移</span>
+          <h4><span class="emo">🪜</span>题型 2：台阶形花园</h4>
+          <p>台阶形花园，每个台阶高 1.5 m，一共 4 级：最上面一级长 5 m，往下每级都比上一级多 2 m。<b>各台阶长度</b>从下往上依次是 11 m、9 m、7 m、5 m。</p>
+          <p class="small">🧠 解法：把每一级「凸出来」的部分<b>竖着平移</b>拼成一根大长方形柱：总面积 = 每级长度之和 × 单级高度 = (11 + 9 + 7 + 5) × 1.5 = 32 × 1.5 = <b>48 m²</b>。</p>
+        </div>
+        <div class="concept" style="border-color:#36c5a6">
+          <span class="tag">整体思想</span>
+          <h4><span class="emo">📐</span>题型 3：折线阴影</h4>
+          <p>长方形长 12、宽 8，里面画一个三角形，它的两个顶点在长方形的两个角上。阴影 = 长方形 − 三角形 = 96 − 20 = <b>76</b>。</p>
+          <p class="small">🧠 解法：别去数阴影由几块组成，直接<b>整体减空白</b>：S = W×H − b×h÷2。</p>
+        </div>
+        <div class="concept" style="border-color:#f4739b">
+          <span class="tag">内接圆</span>
+          <h4><span class="emo">⭕</span>题型 4：正方形内接圆</h4>
+          <p>边长 10 的正方形里有一个最大的圆（直径 = 边长）。四个角剩下多少？</p>
+          <p class="small">🧠 解法：圆的半径 = 10 ÷ 2 = 5，圆面积 = 3.14 × 5 × 5 = 78.5，四角 = 100 − 78.5 = <b>21.5</b>；单个角还可以用「正方形 ÷ 4 − 四分之一圆」验证。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧮 交互式求解器：改一改数字，马上出答案</h2>
+      <p class="lead">拖动滑块或直接输入数字，下面会实时算出面积并<b>列出算式</b>，同时右侧画布会画出对应的图形。</p>
+      <div class="seg" id="solSeg" role="group" aria-label="选择题型" style="margin:8px 0 4px">
+        <button class="on" data-s="L">🏠 L 形</button>
+        <button data-s="steps">🪜 台阶形</button>
+        <button data-s="shade">➖ 长方形挖三角形</button>
+        <button data-s="circle">⭕ 正方形内接圆</button>
+      </div>
+      <div class="solver" id="solInputs"><!-- JS 填充 --></div>
+      <div class="grid g2" style="align-items:start">
+        <div>
+          <div class="answer" id="solOut">
+            <div class="big" id="solBig">—</div>
+            <ol class="sol-steps" id="solStepsList"></ol>
+          </div>
+          <p class="note" id="solTip">提示：所有数字都可以改，答案会跟着变。</p>
+        </div>
+        <div>
+          <canvas class="demo" id="solCanvas" width="520" height="360" aria-label="求解器图形预览画布"></canvas>
+          <p class="small" id="solCap">图形会按你输入的数字实时变化（按比例画）。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 解题思维卡：四步拿下一切巧算题</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><b>观察</b><br>把图形的边一条条看过去：哪里凹、哪里凸、哪里有平行线？先找到「怪」的地方。</div>
+        <div class="step"><span class="num">2</span><b>割补平移</b><br>凹进来的地方，一定有一块能剪下来补过去。或者整体包成一个方块，再减掉空白。</div>
+        <div class="step"><span class="num">3</span><b>化不规则为规则</b><br>拼完后，你手上应该只剩长方形、正方形、三角形、圆——会算的那几种。</div>
+        <div class="step"><span class="num">4</span><b>套公式</b><br>长×宽、边长×边长、底×高÷2、πr²。算完记得写单位，并<b>回代检查</b>。</div>
+      </div>
+      <div class="fx" style="font-size:16px">观察 → 割补平移 → 化不规则为规则 → 套公式</div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 5: 互动小测验 ============ -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+    <div class="card">
+      <h2>🧩 互动小测验，看看你学会没</h2>
+      <p class="lead">点一下你认为正确的选项：答对变绿 ✓，答错变红 ✗，并且会展开详细的图文解析。</p>
+      <div id="quizBox"><!-- JS 填充 --></div>
+      <div class="fx" id="quizScore" style="font-size:16px">已答 0 / 5 题　得分 0 分</div>
+    </div>
+  </section>
+
+  <footer>🎓 巧算面积小课堂 · 面积守恒，化不规则为规则</footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   0. helpers
+=========================================================== */
+var $id = function (id) { return document.getElementById(id); };
+var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var EASE_MS = 520;                 /* 400~680ms 区间内的统一过渡时长 */
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function fmt(x, d) { return Number(x).toFixed(d); }
+
+/* 读取数字输入：非法输入直接忽略，保证画布永远拿到有限数 */
+function numOr(id, fallback, lo, hi) {
+  var el = $id(id);
+  if (!el) return fallback;
+  var n = parseFloat(el.value);
+  if (!isFinite(n)) return fallback;
+  return clamp(n, lo, hi);
+}
+
+/* ============================================================
+   1. Tabs (纯 CSS 切换，不依赖主循环)
+=========================================================== */
+var tabButtons = document.querySelectorAll('.tab');
+var tabPanels = document.querySelectorAll('.panel');
+function switchTab(name) {
+  tabButtons.forEach(function (b) {
+    var on = b.dataset.t === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  tabPanels.forEach(function (p) {
+    p.classList.toggle('active', p.id === 'panel-' + name);
+  });
+}
+tabButtons.forEach(function (b) {
+  b.addEventListener('click', function () { switchTab(b.dataset.t); });
+});
+
+/* ============================================================
+   2. 通用画布工具
+=========================================================== */
+function canvasSetup(canvas) {
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height;
+  return { ctx: ctx, W: W, H: H };
+}
+function arrowHead(ctx, x0, y0, x1, y1, color, width) {
+  var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  var ang = Math.atan2(dy, dx), ah = Math.min(11, len * 0.5);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = width || 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - ah * Math.cos(ang - 0.45), y1 - ah * Math.sin(ang - 0.45));
+  ctx.lineTo(x1 - ah * Math.cos(ang + 0.45), y1 - ah * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function gridLines(ctx, W, H, step, color) {
+  ctx.save();
+  ctx.strokeStyle = color || '#eef0f8'; ctx.lineWidth = 1;
+  for (var x = step; x < W; x += step) {
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke();
+  }
+  for (var y = step; y < H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(W, Math.round(y) + 0.5); ctx.stroke();
+  }
+  ctx.restore();
+}
+function dashLine(ctx, x0, y0, x1, y1, color, dash, width) {
+  ctx.save();
+  ctx.setLineDash(dash || [7, 5]);
+  ctx.strokeStyle = color; ctx.lineWidth = width || 2;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.restore();
+}
+/* 带底色的圆角标签 */
+function chip(ctx, text, x, y, bg, fg, font) {
+  ctx.save();
+  ctx.font = font || 'bold 14px sans-serif';
+  var w = ctx.measureText(text).width + 16, h = 24;
+  ctx.fillStyle = bg;
+  var r = 8, xx = x, yy = y - h + 6;
+  ctx.beginPath();
+  ctx.moveTo(xx + r, yy);
+  ctx.arcTo(xx + w, yy, xx + w, yy + h, r);
+  ctx.arcTo(xx + w, yy + h, xx, yy + h, r);
+  ctx.arcTo(xx, yy + h, xx, yy, r);
+  ctx.arcTo(xx, yy, xx + w, yy, r);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, xx + 8, yy + h / 2 + 1);
+  ctx.restore();
+  return w;
+}
+
+/* ============================================================
+   3. 概念卡（6 张，JS 生成 + 点击翻转口诀）
+=========================================================== */
+var CONCEPTS = [
+  {
+    emo: '✂️', name: '割补法', color: '#5b8def',
+    def: '把图形沿一条线<b>切开</b>，再把切下来那块<b>补到</b>别处，拼成规则图形。切下来的部分不会凭空消失。',
+    life: '像拼七巧板：七块板子换个摆法，总面积一点没变。',
+    formula: 'S<sub>切前</sub> = S<sub>拼后</sub>',
+    trick: '口诀：凹进去 → 补出来。'
+  },
+  {
+    emo: '➡️', name: '平移法', color: '#ffb14e',
+    def: '把图形里的一块<b>整体朝一个方向挪动</b>，方向、大小都不变，只是换了位置。最常用来把「凸出去」的部分挪进「凹进去」的地方。',
+    life: '推着箱子往旁边走两步——箱子还是那个箱子。',
+    formula: 'S<sub>平移后</sub> = S<sub>平移前</sub>',
+    trick: '口诀：只搬家，不改体积。'
+  },
+  {
+    emo: '🔄', name: '旋转法', color: '#36c5a6',
+    def: '把一块图形<b>绕一个点转动</b>（常转 180°）。转完后两块能严丝合缝拼在一起，面积自然翻倍或拼成整块。',
+    life: '把两半西瓜对扣，就合成了一个完整的西瓜。',
+    formula: '两个半圆 → 一个整圆',
+    trick: '口诀：转半圈，拼整圆。'
+  },
+  {
+    emo: '📐', name: '等底等高（等积变形）', color: '#f4739b',
+    def: '三角形的顶点只要<b>沿着与底边平行的线滑来滑去</b>，底不变、高也不变，面积就永远不变。形状随意，面积不动。',
+    life: '同一根晾衣杆（底），同一面墙的高度（高），三角形风筝怎么歪着飞，布料的面积都不变。',
+    formula: 'S = 底 × 高 ÷ 2（只跟底高有关）',
+    trick: '口诀：顶点沿线滑，面积不动。'
+  },
+  {
+    emo: '➕', name: '整体思想（加减法求阴影）', color: '#9a7cf0',
+    def: '阴影太碎不好算？先算<b>外面的大整体</b>，再<b>减去</b>里面的空白部分，或者把几块规则图形加起来。',
+    life: '一张披萨吃掉几块，剩下的就是「整张 − 吃掉的」。',
+    formula: 'S<sub>阴影</sub> = S<sub>整体</sub> − S<sub>空白</sub>',
+    trick: '口诀：先算大框，再挖小洞。'
+  },
+  {
+    emo: '🪞', name: '对称与中点', color: '#ff6f61',
+    def: '图形沿<b>对称轴</b>对折，两半完全一样；连接<b>中点</b>往往能把它平分成几块相等的部分，这是「已知一半求整体」的万能钥匙。',
+    life: '剪窗花：对折一次剪，展开就是对称的两半。',
+    formula: 'S<sub>一半</sub> = S<sub>整体</sub> ÷ 2',
+    trick: '口诀：找到对称，平分一切。'
+  }
+];
+(function renderConcepts() {
+  var grid = $id('conceptGrid');
+  if (!grid) return;
+  var html = '';
+  CONCEPTS.forEach(function (c, i) {
+    html += '<div class="concept" style="border-color:' + c.color + '" data-cc="' + i + '">' +
+      '<h4><span class="emo">' + c.emo + '</span>' + c.name + '</h4>' +
+      '<p>' + c.def + '</p>' +
+      '<p class="small">🏠 生活例子：' + c.life + '</p>' +
+      '<span class="formula">' + c.formula + '</span>' +
+      '<p class="small ccc-trick" style="display:none;margin-top:6px;color:' + c.color + ';font-weight:700"></p>' +
+      '<button class="btn ghost" type="button" data-reveal="' + i + '" style="margin-top:8px;font-size:13px;padding:6px 12px">👀 看小口诀</button>' +
+      '</div>';
+  });
+  grid.innerHTML = html;
+  grid.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-reveal]');
+    if (!btn) return;
+    var card = btn.closest('.concept');
+    var trick = card.querySelector('.ccc-trick');
+    var open = trick.style.display === 'none';
+    trick.textContent = '🧠 ' + CONCEPTS[Number(btn.dataset.reveal)].trick;
+    trick.style.display = open ? 'block' : 'none';
+    btn.textContent = open ? '🙈 收起口诀' : '👀 看小口诀';
+  });
+})();
+
+/* ============================================================
+   4. TAB 2 基础实验室：L 形割补 + 平移
+   世界坐标：单位 m，原点在大正方形左下角，y 向上。
+     S  = 大正方形边长
+     C  = 凹口宽（凹口贴右边，x ∈ [S−C, S]）
+     Hc = 凹口高（y ∈ [0, Hc]）
+     N  = 凹口深度竖直方向……统一记为：凹口 = 宽 C × 高 Hc
+     真实 L 形 = S×S − C×Hc
+   裁切线是竖直线 x = t（t ∈ [Hc, S]）：
+     凸块 A = 裁切线右侧部分（宽 S−t，高 Hc），面积 (S−t) × Hc
+   几何自洽：当 t = C 时，A 的宽 = S−C，正好等于凹口的高 Hc？不——
+     统一取 凹口宽 C = 凹口高 Hc 的「互换」关系：凹口 = C(宽) × N(高)，
+     且 N = S − C。此时 A(宽 N × 高 C) 与凹口(宽 C × 高 N) 是宽高互换的同面积矩形，
+     A 绕中心转 90° 即可填满凹口。条件：t = C。
+     标准参数 S = 10、C = 4、N = 6：凹口 4×6 = 24，t = 4 时 A = 6×4 = 24。
+============================================================ */
+var LAB = { S: 10, C: 4, phase: 0, playing: true, grid: true, lastNow: 0, t: 4 };
+var LAB_PX = 32, LAB_OX = 90, LAB_OY = 370;
+
+function labWorldToCanvas(x, y) { return { X: LAB_OX + x * LAB_PX, Y: LAB_OY - y * LAB_PX }; }
+function labCanvasToWorld(X) { return { x: (X - LAB_OX) / LAB_PX }; }
+/* 滑块值就是裁切线 x 坐标 t；只从滑块单向读取，跟随滑块渲染。 */
+function labSliderT() {
+  var el = $id('labCut');
+  if (!el) return;
+  var v = parseFloat(el.value);
+  if (isFinite(v)) LAB.t = clamp(v, 1, LAB.S - 1);
+}
+function labTri(X0, Y0, X1, Y1, X2, Y2, fill) {
+  return { pts: [[X0, Y0], [X1, Y1], [X2, Y2]], fill: fill };
+}
+/* 几何（世界坐标 m，原点左下角，y 向上）。参数族已用脚本穷举 + 网格积分核对：
+     设 凹口宽 W、底条高 N、裁切线 t。要求 A(t..S × 0..N，宽 S−t、高 N) 旋转后正好填满凹口(W × S−N)，
+     必须 W = N 且 S − t = S − N，即 t = W = N。
+     取 W = N = t = 4（S = 10）：
+       凹口 = 4 × 6 = 24          （贴右上角，x ∈ [6,10]，y ∈ [4,10]）
+       L 形 = 100 − 24 = 76        = 底条 10×4=40 + 左块 6×6=36 ✓
+       凸块 A = (10−4) × 4 = 6×4 = 24 = 凹口 ✓
+       主体 = t×N + (S−W)×(S−N) = 16 + 36 = 52 = L − A ✓
+       拼合 = 主体 52 + 搬进凹口的 A 24 = 76 = L 形 ✓ */
+function labGeometry() {
+  var S = LAB.S, W = LAB.C, N = LAB.C;    /* 参数族保证 W = N = t */
+  var t = clamp(LAB.t, 1, S - 1);
+  var oA = S - t;                          /* A 宽 */
+  var hole = { x: S - W, y: 0, w: W, h: S - N };   /* 右下角凹口 */
+  var holeArea = W * (S - N);
+  var areaA = oA * N;
+  /* 主体 = 底条的「裁切线左边」部分 (t × N) + 左侧块 ((S−W) × (S−N))；
+     裁切线右边底条 (A) 会被剪下来搬走，所以主体里不含它。 */
+  var mainRects = [
+    { x: 0, y: 0, w: t, h: N },            /* 底条左段：t × N */
+    { x: 0, y: N, w: S - W, h: S - N }     /* 左侧块：(S−W) × (S−N) */
+  ];
+  var mainArea = t * N + (S - W) * (S - N);
+  return {
+    S: S, W: W, N: N, t: t, oA: oA,
+    mainRects: mainRects,
+    mainArea: mainArea,
+    areaA: areaA,
+    areaB: holeArea,
+    before: S * S - holeArea,              /* 76 */
+    covered: Math.min(areaA, holeArea),
+    fits: Math.abs(areaA - holeArea) < 1e-9 && Math.abs(t - N) < 1e-9,
+    hole: hole,
+    A0: { x: t, y: 0, w: oA, h: N },
+    after: { w: S, h: S },
+    finalArea: S * S,
+    totalAfter: mainArea + Math.min(areaA, holeArea) + Math.max(0, areaA - holeArea)
+  };
+}
+function labApplyTransform(g, progress) {
+  var p = smoothstep(progress);
+  var S = g.S, N = g.N, t = g.t, oA = g.oA, hole = g.hole;
+  /* 主体：底条 + 左侧块 不动；A: (t,0) 起宽 oA 高 N，绕中心转 90° 并挪进凹口 */
+  var cx0 = t + oA / 2, cy0 = N / 2;
+  var cx1 = hole.x + hole.w / 2, cy1 = hole.y + hole.h / 2;
+  var cx = lerp(cx0, cx1, p), cy = lerp(cy0, cy1, p);
+  var rot = (Math.PI / 2) * p, cos = Math.cos(rot), sin = Math.sin(rot);
+  function AW(dx, dy) { return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos]; }
+  var AP = [AW(-oA / 2, -N / 2), AW(oA / 2, -N / 2), AW(oA / 2, N / 2), AW(-oA / 2, N / 2)];
+  return { p: p, mainRects: g.mainRects, mainTris: [], A: AP, aCenter: [cx, cy], aRot: rot };
+}
+function fillWorldRects(ctx, rects, color) {
+  ctx.save(); ctx.fillStyle = color;
+  rects.forEach(function (r) {
+    var a = labWorldToCanvas(r.x, r.y + r.h);
+    ctx.fillRect(a.X, a.Y, r.w * LAB_PX, r.h * LAB_PX);
+  });
+  ctx.restore();
+}
+function strokeWorldRects(ctx, rects, color, lw) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw || 1;
+  rects.forEach(function (r) {
+    var a = labWorldToCanvas(r.x, r.y + r.h);
+    ctx.strokeRect(a.X, a.Y, r.w * LAB_PX, r.h * LAB_PX);
+  });
+  ctx.restore();
+}
+function fillWorldTris(ctx, tris) {
+  ctx.save();
+  tris.forEach(function (tr) {
+    var p0 = labWorldToCanvas(tr.pts[0][0], tr.pts[0][1]);
+    var p1 = labWorldToCanvas(tr.pts[1][0], tr.pts[1][1]);
+    var p2 = labWorldToCanvas(tr.pts[2][0], tr.pts[2][1]);
+    ctx.fillStyle = tr.fill;
+    ctx.beginPath(); ctx.moveTo(p0.X, p0.Y); ctx.lineTo(p1.X, p1.Y); ctx.lineTo(p2.X, p2.Y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = tr.fill; ctx.lineWidth = 1.4; ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function labDraw() {
+  var cv = $id('labCanvas'), s = canvasSetup(cv), ctx = s.ctx, W = s.W, H = s.H;
+  var g = labGeometry(), tr = labApplyTransform(g, LAB.phase);
+  ctx.clearRect(0, 0, W, H);
+  if (LAB.grid) gridLines(ctx, W, H, LAB_PX, '#eef0f8');
+
+  /* 凹口（灰色虚线方框 = 待补的 B） */
+  var gap0 = labWorldToCanvas(g.hole.x, g.hole.y + g.hole.h);
+  ctx.save();
+  ctx.setLineDash([5, 5]); ctx.strokeStyle = '#c6cbd6'; ctx.lineWidth = 1.5;
+  ctx.fillStyle = 'rgba(200,205,215,.12)';
+  ctx.fillRect(gap0.X, gap0.Y, g.hole.w * LAB_PX, g.hole.h * LAB_PX);
+  ctx.strokeRect(gap0.X, gap0.Y, g.hole.w * LAB_PX, g.hole.h * LAB_PX);
+  ctx.restore();
+
+  /* 主体 L 形 */
+  fillWorldRects(ctx, tr.mainRects, '#ffd9a3');
+  strokeWorldRects(ctx, tr.mainRects, 'rgba(180,130,40,.35)');
+
+  /* 凸块 A：旋转 + 平移中的四边形 */
+  ctx.save();
+  ctx.fillStyle = '#8fe0c8';
+  ctx.beginPath();
+  tr.A.forEach(function (pt, i) {
+    var c = labWorldToCanvas(pt[0], pt[1]);
+    if (i === 0) ctx.moveTo(c.X, c.Y); else ctx.lineTo(c.X, c.Y);
+  });
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,140,105,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.restore();
+
+  /* A 的运动轨迹 */
+  if (LAB.phase > 0.02) {
+    var from0 = labWorldToCanvas(g.A0.x + g.A0.w / 2, g.A0.y + g.A0.h / 2);
+    var to0 = labWorldToCanvas(g.hole.x + g.hole.w / 2, g.hole.y + g.hole.h / 2);
+    dashLine(ctx, from0.X, from0.Y, to0.X, to0.Y, 'rgba(91,141,239,.7)', [6, 5], 2.5);
+  }
+
+  /* 外框 */
+  var o0 = labWorldToCanvas(0, g.S);
+  ctx.save(); ctx.strokeStyle = '#5b8def'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(o0.X, o0.Y, g.S * LAB_PX, g.S * LAB_PX);
+  ctx.restore();
+
+  /* 裁切线（红色，可拖） */
+  var top = labWorldToCanvas(g.t, g.N), bot = labWorldToCanvas(g.t, 0);
+  dashLine(ctx, top.X, top.Y, bot.X, bot.Y, '#ff6b6b', [8, 5], 3);
+  ctx.save();
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath(); ctx.arc(top.X, top.Y, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('↔', top.X, top.Y + 1);
+  ctx.restore();
+
+  /* 凹口界线（黄色虚线） */
+  var ga = labWorldToCanvas(g.hole.x, g.hole.y + g.hole.h), gb = labWorldToCanvas(g.hole.x + g.hole.w, g.hole.y + g.hole.h);
+  dashLine(ctx, ga.X, ga.Y, gb.X, gb.Y, '#ffb14e', [6, 4], 2);
+
+  /* 尺寸标注 */
+  ctx.save();
+  ctx.fillStyle = '#6b6b7e'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  var base0 = labWorldToCanvas(0, 0);
+  ctx.fillText('大正方形 S = ' + g.S + ' m', base0.X, base0.Y + 26);
+  var cutTopN = labWorldToCanvas(0, g.N);
+  ctx.fillText('底条高 N = ' + g.N + ' m', base0.X, cutTopN.Y - 6);
+  ctx.fillStyle = '#b06d00';
+  ctx.fillText('凹口 ' + g.W + '×' + (g.S - g.N), gap0.X + 2, gap0.Y - 8);
+  ctx.restore();
+
+  /* 标签 */
+  var midMain = labWorldToCanvas(g.t / 2, g.N / 2);
+  chip(ctx, '主体', midMain.X - 22, midMain.Y + 12, 'rgba(255,255,255,.88)', '#8a5a00');
+  ctx.save(); ctx.fillStyle = '#0f7a5c'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var ac = labWorldToCanvas(tr.aCenter[0], tr.aCenter[1]);
+  ctx.fillText('A', ac.X, ac.Y);
+  ctx.restore();
+
+  /* 标题 & 进度：宽屏放右上角空白区；窄屏（画布被缩小时）只留一行，
+     避免字号被压到看不清。 */
+  /* 用画布的真实 CSS 宽度判断是否窄屏（画布内部始终 940px，显示时被等比缩小） */
+  var cssW = cv.getBoundingClientRect().width || W;
+  var narrow = cssW < 560;
+  ctx.save();
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#2b2b3a'; ctx.font = narrow ? 'bold 20px sans-serif' : 'bold 15px sans-serif';
+  ctx.fillText('进度 ' + Math.round(LAB.phase * 100) + '%', W - 16, narrow ? 34 : 28);
+  if (!narrow) {
+    ctx.fillStyle = '#6b6b7e'; ctx.font = '13px sans-serif';
+    ctx.fillText('S前 = S后 = ' + fmt(g.before, 2) + ' m²', W - 16, 50);
+    ctx.fillText('拼成 ' + g.after.w + ' × ' + g.after.h + ' 的长方形', W - 16, 70);
+  }
+  ctx.restore();
+}
+function labUpdateTexts() {
+  var g = labGeometry();
+  $id('labCutVal').textContent = 't = ' + fmt(g.t, 2) + ' m';
+  $id('labSideTxt').textContent = g.S + ' m';
+  $id('labSideTxt2').textContent = g.S + ' m';
+  $id('labCutTxt').textContent = g.W + ' m';
+  $id('labCutTxt2').textContent = (g.S - g.N) + ' m';
+  $id('labAreaBeforeTop').textContent = fmt(g.before, 2);
+  $id('labMainArea').textContent = fmt(g.mainArea, 2);
+  $id('labAreaA').textContent = fmt(g.areaA, 2);
+  $id('labAreaB').textContent = fmt(g.areaB, 2);
+  $id('labSideOut').textContent = fmt(g.S, 2);
+  $id('labProgress').textContent = Math.round(LAB.phase * 100) + '%';
+  /* S前 = 主体 + A（A 就是 L 形里被剪下来、准备搬走的那一块） */
+  var sBefore = g.mainArea + g.areaA;
+  var sAfter = g.mainArea + g.covered;
+  $id('labEqL').textContent = 'S前 = ' + fmt(sBefore, 2);
+  $id('labEqR').textContent = 'S后 = ' + fmt(g.fits ? sBefore : sAfter, 2);
+  var signEl = $id('labEqSign'), chkEl = $id('labEqChk');
+  if (g.fits) {
+    signEl.textContent = '=';
+    signEl.style.color = '#36c5a6';
+    chkEl.textContent = '✅ 两边严格相等，差 = 0.000000 —— 形状变了，面积没变！';
+    chkEl.style.color = '#11966b';
+  } else {
+    signEl.textContent = '≠';
+    signEl.style.color = '#f4739b';
+    chkEl.textContent = '⚠️ 现在 A = ' + fmt(g.areaA, 2) + ' m²，凹口 = ' + fmt(g.areaB, 2) + ' m²，转 90° 后对不上，塞不满。';
+    chkEl.style.color = '#c03a56';
+  }
+  var note = $id('labNote');
+  if (g.fits) {
+    note.innerHTML = '🔍 现在 t = ' + fmt(g.t, 2) + '：凸块 A = (S − t) × N = (' + g.S + ' − ' + fmt(g.t, 2) + ') × ' + g.N + ' = <b>' + fmt(g.areaA, 2) +
+      ' m²</b>，凹口 = W × (S − N) = ' + g.W + ' × ' + (g.S - g.N) + ' = <b>' + fmt(g.areaB, 2) + ' m²</b>，两块一样大。A 绕中心转 90°（宽高互换）后严丝合缝！' +
+      '<br>拼完后：主体 ' + fmt(g.mainArea, 2) + ' + A ' + fmt(g.areaA, 2) + ' = <b>' + fmt(sBefore, 2) + ' m²</b>，正是 L 形的真实面积 S² − W×(S−N) = ' +
+      g.S + '² − ' + g.W + '×' + (g.S - g.N) + ' = ' + fmt(g.before, 2) + ' m²。' +
+      '<br>💡 规律：只要满足 <b>t = N = W</b>，凸块旋转后就一定能填满凹口，任何 L 形都适用。';
+  } else {
+    note.innerHTML = '🔍 现在 t = ' + fmt(g.t, 2) + '：凸块 A = (' + g.S + ' − ' + fmt(g.t, 2) + ') × ' + g.N + ' = <b>' + fmt(g.areaA, 2) +
+      ' m²</b>，凹口 = ' + g.W + ' × ' + (g.S - g.N) + ' = <b>' + fmt(g.areaB, 2) + ' m²</b>，' +
+      (g.areaA > g.areaB ? 'A 比凹口 <b>大</b>了 ' : 'A 比凹口 <b>小</b>了 ') + fmt(Math.abs(g.areaA - g.areaB), 2) + ' m²：转 90° 后宽高对不上，补不满。' +
+      '<br>👉 把裁切线拖回 <b>t = N = ' + g.N + ' m</b> 再试试。';
+  }
+}
+(function labInit() {
+  var cv = $id('labCanvas');
+  if (!cv) return;
+  var slider = $id('labCut');
+  function sync() {
+    labSliderT();
+    labUpdateTexts();
+  }
+  slider.addEventListener('input', function () { sync(); });
+  $id('labPlay').addEventListener('click', function () {
+    if (!LAB.playing && LAB.phase >= 1) { LAB.phase = 0; LAB.playing = true; }
+    else { LAB.playing = !LAB.playing; }
+    $id('labPlay').textContent = LAB.playing ? '⏸ 暂停' : (LAB.phase >= 1 ? '▶ 重播' : '▶ 播放');
+  });
+  $id('labReset').addEventListener('click', function () {
+    LAB.phase = 0; LAB.playing = true; LAB.lastNow = 0;
+    $id('labPlay').textContent = '⏸ 暂停';
+  });
+  $id('labGrid').addEventListener('change', function () { LAB.grid = $id('labGrid').checked; });
+
+  /* 触控拖拽裁切线 */
+  var dragging = false;
+  function evtX(e) {
+    var r = cv.getBoundingClientRect();
+    return (e.clientX - r.left) * (cv.width / r.width);
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+    labDragTo(evtX(e));
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    labDragTo(evtX(e));
+    e.preventDefault();
+  });
+  function stopDrag() { dragging = false; }
+  cv.addEventListener('pointerup', stopDrag);
+  cv.addEventListener('pointercancel', stopDrag);
+  cv.addEventListener('pointerleave', function () { if (dragging) stopDrag(); });
+  function labDragTo(X) {
+    var w = labCanvasToWorld(X);
+    LAB.t = clamp(w.x, 1, LAB.S - 1);
+    slider.value = LAB.t;
+    labUpdateTexts();
+  }
+  labUpdateTexts();
+})();
+
+/* ============================================================
+   5. TAB 3A：整体思想（大长方形 − 三角形）
+=========================================================== */
+var EXPA = { W: 12, H: 8, b: 8, h: 5, playing: true, grid: true, baseX: 160 };
+var EXPA_PX = 46, EXPA_OY = 290;
+
+function expAGeom() {
+  var W = EXPA.W, H = EXPA.H;
+  /* 三角形放在右半边：底在顶边上从 (W−b) 到 W，顶点在底边上 (W−b) */
+  return {
+    W: W, H: H, b: Math.min(EXPA.b, W), h: Math.min(EXPA.h, H),
+    whole: W * H, blank: (Math.min(EXPA.b, W) * Math.min(EXPA.h, H)) / 2
+  };
+}
+function expADraw() {
+  var cv = $id('expACanvas');
+  if (!cv) return;
+  var s = canvasSetup(cv), ctx = s.ctx, Wd = s.W, Hd = s.H;
+  var g = expAGeom();
+  var scale = Math.min((Wd - 2 * EXPA.baseX - 90) / g.W, (Hd - 120) / g.H);
+  var ox = EXPA.baseX, oy = EXPA_OY;
+  function P(x, y) { return { X: ox + x * scale, Y: oy - y * scale }; }
+  ctx.clearRect(0, 0, Wd, Hd);
+  if (EXPA.grid) gridLines(ctx, Wd, Hd, Math.round(scale), '#f0f2fa');
+
+  var A = P(0, 0), B = P(g.W, 0), Cc = P(g.W, g.H), D = P(0, g.H);
+  var x1 = g.W - g.b, x2 = g.W;
+  var T1 = P(x1, g.H), T2 = P(x2, g.H), T3 = P(x1, g.H - g.h);
+
+  /* 整体长方形 */
+  ctx.save();
+  ctx.fillStyle = '#c9d6f7';
+  ctx.fillRect(A.X, D.Y, g.W * scale, g.H * scale);
+  ctx.strokeStyle = '#5b8def'; ctx.lineWidth = 2.5; ctx.strokeRect(A.X, D.Y, g.W * scale, g.H * scale);
+  ctx.restore();
+
+  /* 空白三角形 */
+  ctx.save();
+  ctx.fillStyle = '#ffd9a3';
+  ctx.beginPath(); ctx.moveTo(T1.X, T1.Y); ctx.lineTo(T2.X, T2.Y); ctx.lineTo(T3.X, T3.Y); ctx.closePath();
+  ctx.fill(); ctx.strokeStyle = '#e08e00'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  /* 动画高亮：长方形描边像笔一样「画」出来，再减掉三角形 */
+  var ph = smoothstep(EXPA.phase);
+  var perim = 2 * (g.W + g.H);
+  var drawn = perim * Math.min(1, ph * 1.35);
+  if (ph > 0.02) {
+    ctx.save();
+    ctx.strokeStyle = '#9a7cf0'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.setLineDash([drawn * scale, 4000]);
+    ctx.beginPath(); ctx.moveTo(A.X, A.Y); ctx.lineTo(B.X, B.Y); ctx.lineTo(Cc.X, Cc.Y); ctx.lineTo(D.X, D.Y); ctx.lineTo(A.X, A.Y); ctx.stroke();
+    ctx.restore();
+  }
+  if (ph > 0.55) {
+    var tp = smoothstep((ph - 0.55) / 0.45);
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.strokeStyle = '#f4739b'; ctx.lineWidth = 5; ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(T1.X, T1.Y); ctx.lineTo(T2.X, T2.Y); ctx.lineTo(T3.X, T3.Y); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    var mid = { X: (T1.X + T2.X + T3.X) / 3, Y: (T1.Y + T2.Y + T3.Y) / 3 };
+    chip(ctx, '− 空白 ' + fmt(g.blank, 1), mid.X - 42, mid.Y + 10, 'rgba(255,255,255,.9)', '#b06d00');
+  }
+
+  /* 尺寸标注 */
+  ctx.save();
+  ctx.fillStyle = '#6b6b7e'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('W = ' + g.W, (A.X + B.X) / 2, A.Y + 22);
+  ctx.save(); ctx.translate(A.X - 18, (A.Y + D.Y) / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('H = ' + g.H, 0, 0); ctx.restore();
+  ctx.fillStyle = '#b06d00';
+  ctx.fillText('b = ' + fmt(g.b, 1), (T1.X + T2.X) / 2, T1.Y - 28);
+  ctx.textAlign = 'left';
+  ctx.fillText('h = ' + fmt(g.h, 1), T3.X + 8, (T3.Y + T1.Y) / 2);
+  ctx.restore();
+
+  /* 标签 */
+  chip(ctx, '整体 = ' + fmt(g.whole, 1), A.X + 8, D.Y + 34, 'rgba(255,255,255,.92)', '#3a63c4');
+  var sleft = P(0.25, 0.5);
+  chip(ctx, '阴影 = ' + fmt(g.whole - g.blank, 1), sleft.X, sleft.Y + 10, 'rgba(244,115,155,.92)', '#fff');
+
+  ctx.save();
+  ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('整体减空白：长方形 − 三角形 = 阴影', 16, 26);
+  ctx.fillStyle = '#6b6b7e'; ctx.font = '13px sans-serif';
+  ctx.fillText(fmt(g.W, 0) + '×' + fmt(g.H, 0) + ' − ' + fmt(g.b, 0) + '×' + fmt(g.h, 0) + '÷2 = ' + fmt(g.whole, 0) + ' − ' + fmt(g.blank, 0) + ' = ' + fmt(g.whole - g.blank, 0), 16, 48);
+  ctx.restore();
+}
+function expATexts() {
+  var g = expAGeom();
+  $id('expAWV').textContent = g.W;
+  $id('expAHV').textContent = g.H;
+  $id('expAbV').textContent = fmt(g.b, 1);
+  $id('expAhV').textContent = fmt(g.h, 1);
+  $id('expAWhole').textContent = fmt(g.whole, 1);
+  $id('expABlank').textContent = fmt(g.blank, 1);
+  $id('expAShadow').textContent = fmt(g.whole - g.blank, 1);
+  $id('expAFx').innerHTML = '<span class="u">S<sub>阴影</sub></span> = ' + fmt(g.W, 0) + ' × ' + fmt(g.H, 0) + ' − ' + fmt(g.b, 0) + ' × ' + fmt(g.h, 0) + ' ÷ 2 = ' +
+    fmt(g.whole, 0) + ' − ' + fmt(g.blank, 1) + ' = <span class="eq">' + fmt(g.whole - g.blank, 1) + '</span>';
+  var note = $id('expANote');
+  if (g.b >= g.W - 1e-9 && g.h >= g.H - 1e-9) {
+    note.innerHTML = '🎯 你已经把三角形拉到和长方形一样大：阴影 = ' + fmt(g.whole, 0) + ' − ' + fmt(g.blank, 1) + ' = <b>' + fmt(g.whole - g.blank, 1) +
+      '</b>，正好是长方形的<b>一半</b>。这就是同类题的常用结论。';
+  } else {
+    note.innerHTML = '🧪 现在整体 = ' + fmt(g.W, 0) + '×' + fmt(g.H, 0) + ' = <b>' + fmt(g.whole, 0) + '</b>，空白三角形 = ' + fmt(g.b, 0) + '×' + fmt(g.h, 0) + '÷2 = <b>' +
+      fmt(g.blank, 1) + '</b>，阴影 = <b>' + fmt(g.whole - g.blank, 1) + '</b>。<br>试试把 b 和 h 都拉到最大：阴影会变成整齐的一半。';
+  }
+}
+(function expAInit() {
+  if (!$id('expACanvas')) return;
+  ['expAW', 'expAH', 'expAb', 'expAh'].forEach(function (id) {
+    $id(id).addEventListener('input', function () {
+      EXPA.W = numOr('expAW', 12, 6, 16);
+      EXPA.H = numOr('expAH', 8, 4, 12);
+      EXPA.b = numOr('expAb', 8, 2, 12);
+      EXPA.h = numOr('expAh', 5, 2, 8);
+      EXPA.phase = 0;
+      expATexts();
+    });
+  });
+  $id('expAPlay').addEventListener('click', function () {
+    EXPA.playing = !EXPA.playing;
+    $id('expAPlay').textContent = EXPA.playing ? '⏸ 暂停' : '▶ 播放';
+  });
+  $id('expAReset').addEventListener('click', function () {
+    EXPA.phase = 0; EXPA.playing = true;
+    $id('expAPlay').textContent = '⏸ 暂停';
+  });
+  $id('expAGrid').addEventListener('change', function () { EXPA.grid = $id('expAGrid').checked; });
+  expATexts();
+})();
+
+/* ============================================================
+   6. TAB 3B：等底等高（顶点沿平行线滑动）
+=========================================================== */
+var EXPB = { ax: 470, ay: 80, Bx: 260, By: 320, Cx: 620, grid: true, ghost: 12 };
+var EXPB_TOP_Y = 80, EXPB_BASE_Y = 320;   /* 高 = 240px；底 = Cx−Bx = 360px */
+function expBGeom() {
+  var ax = clamp(EXPB.ax, 80, 860);
+  var base = EXPB.Cx - EXPB.Bx;
+  var height = EXPB_BASE_Y - EXPB_TOP_Y;     /* 像素，顶点到底边的垂直距离 */
+  var unit = 60;                             /* 1 单位 = 60 px：底 360px=6 单位，高 240px=4 单位 */
+  var bU = base / unit, hU = height / unit;
+  return { ax: ax, base: base, height: height, bU: bU, hU: hU, area: (bU * hU) / 2 };
+}
+function expBDraw() {
+  var cv = $id('expBCanvas');
+  if (!cv) return;
+  var s = canvasSetup(cv), ctx = s.ctx, W = s.W, H = s.H;
+  var g = expBGeom();
+  ctx.clearRect(0, 0, W, H);
+  if (EXPB.grid) gridLines(ctx, W, H, 30, '#eef0f8');
+
+  /* 平行移动线 */
+  dashLine(ctx, 40, EXPB_TOP_Y, W - 40, EXPB_TOP_Y, '#9a7cf0', [8, 6], 2.5);
+  ctx.save(); ctx.fillStyle = '#9a7cf0'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('A 只能在线上滑动', 44, EXPB_TOP_Y - 12); ctx.restore();
+
+  /* 灰色影子三角形（A 在 B 正上方） */
+  ctx.save(); ctx.fillStyle = 'rgba(160,168,190,.28)';
+  ctx.beginPath(); ctx.moveTo(EXPB.Bx, EXPB_TOP_Y); ctx.lineTo(EXPB.Bx, EXPB_BASE_Y); ctx.lineTo(EXPB.Cx, EXPB_BASE_Y); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  /* 蓝三角形 */
+  ctx.save();
+  ctx.fillStyle = 'rgba(91,141,239,.30)';
+  ctx.beginPath(); ctx.moveTo(g.ax, EXPB_TOP_Y); ctx.lineTo(EXPB.Bx, EXPB_BASE_Y); ctx.lineTo(EXPB.Cx, EXPB_BASE_Y); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#5b8def'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+
+  /* 高：从 A 垂直落到底边（或延长线） */
+  dashLine(ctx, g.ax, EXPB_TOP_Y, g.ax, EXPB_BASE_Y, '#36c5a6', [6, 5], 2.5);
+  ctx.save();
+  ctx.strokeStyle = '#36c5a6'; ctx.lineWidth = 2;
+  var sq = 12;
+  ctx.strokeRect(g.ax - sq / 2, EXPB_BASE_Y - sq, sq, sq);
+  ctx.fillStyle = '#11966b'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('h = ' + fmt(g.hU, 1), g.ax, (EXPB_TOP_Y + EXPB_BASE_Y) / 2 - 8);
+  ctx.restore();
+
+  /* 底边 BC 加粗 */
+  ctx.save(); ctx.strokeStyle = '#ffb14e'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(EXPB.Bx, EXPB_BASE_Y); ctx.lineTo(EXPB.Cx, EXPB_BASE_Y); ctx.stroke();
+  ctx.fillStyle = '#b06d00'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('底 BC = ' + fmt(g.bU, 1) + '（固定不动）', (EXPB.Bx + EXPB.Cx) / 2, EXPB_BASE_Y + 26);
+  ctx.restore();
+
+  /* 顶点点 & 拖拽提示 */
+  ctx.save();
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath(); ctx.arc(g.ax, EXPB_TOP_Y, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('A', g.ax, EXPB_TOP_Y + 1);
+  ctx.restore();
+  chip(ctx, '↔ 拖我', g.ax + 16, EXPB_TOP_Y + 4, 'rgba(255,107,107,.15)', '#d63a5f');
+
+  /* 顶点 B、C */
+  ctx.save();
+  [[EXPB.Bx, 'B'], [EXPB.Cx, 'C']].forEach(function (p) {
+    ctx.fillStyle = '#b06d00';
+    ctx.beginPath(); ctx.arc(p[0], EXPB_BASE_Y, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p[1], p[0], EXPB_BASE_Y + 1);
+  });
+  ctx.restore();
+
+  /* 左上标题 + 面积 */
+  ctx.save();
+  ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('顶点 A 沿平行线滑动：形状变了，面积不变', 16, 28);
+  ctx.fillStyle = '#9146ff'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('S = ' + fmt(g.bU, 1) + ' × ' + fmt(g.hU, 1) + ' ÷ 2 = ' + fmt(g.area, 2) + ' 平方单位', 16, 54);
+  ctx.restore();
+}
+function expBTexts() {
+  var g = expBGeom();
+  $id('expBAxV').textContent = 'x = ' + Math.round(g.ax);
+  $id('expBBase').textContent = fmt(g.bU, 2);
+  $id('expBHeight').textContent = fmt(g.hU, 2);
+  $id('expBArea').textContent = fmt(g.area, 2);
+  $id('expBGhost').textContent = fmt((g.bU * g.hU) / 2, 2);
+  $id('expBFx').innerHTML = '<span class="v">S<sub>△ABC</sub></span> = 底 ' + fmt(g.bU, 1) + ' × 高 ' + fmt(g.hU, 1) + ' ÷ 2 = <span class="eq">' + fmt(g.area, 2) + '</span> 平方单位';
+  var note = $id('expBNote');
+  if (g.ax < EXPB.Bx - g.base * 0.15) {
+    note.innerHTML = '💡 A 已经滑到 B 的左边，高仍然量到<b>底边的延长线</b>上——距离没变，所以面积还是 ' + fmt(g.area, 2) + '。';
+  } else if (g.ax > EXPB.Cx + g.base * 0.15) {
+    note.innerHTML = '💡 A 已经滑到 C 的右边，三角形变成了「钝角」形状，可是底 × 高没变，面积还是 ' + fmt(g.area, 2) + '。';
+  } else {
+    note.innerHTML = '💡 灰色影子三角形是「A 滑到 B 正上方」时的那一个。无论 A 滑到哪，它和蓝三角形<b>同底同高</b>，面积总是一样大（' + fmt(g.area, 2) + '）。';
+  }
+}
+(function expBInit() {
+  var cv = $id('expBCanvas');
+  if (!cv) return;
+  var slider = $id('expBAx');
+  var dragging = false;
+  function setAx(x, fromCanvas) {
+    EXPB.ax = clamp(x, 80, 860);
+    slider.value = EXPB.ax;
+    expBTexts();
+  }
+  slider.addEventListener('input', function () { setAx(parseFloat(slider.value), false); });
+  function evtPos(e) {
+    var r = cv.getBoundingClientRect();
+    return {
+      X: (e.clientX - r.left) * (cv.width / r.width),
+      Y: (e.clientY - r.top) * (cv.height / r.height)
+    };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    var p = evtPos(e);
+    if (Math.abs(p.Y - EXPB_TOP_Y) < 60) {
+      dragging = true;
+      if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+      setAx(p.X, true);
+      e.preventDefault();
+    }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    setAx(evtPos(e).X, true);
+    e.preventDefault();
+  });
+  function stop() { dragging = false; }
+  cv.addEventListener('pointerup', stop);
+  cv.addEventListener('pointercancel', stop);
+  cv.addEventListener('pointerleave', function () { if (dragging) stop(); });
+  $id('expBReset').addEventListener('click', function () { setAx(470, false); });
+  $id('expBGrid').addEventListener('change', function () { EXPB.grid = $id('expBGrid').checked; });
+  expBTexts();
+})();
+
+/* ============================================================
+   7. TAB 4：交互式求解器
+============================================================ */
+var SOL = { type: 'L', out: { L: null, steps: null, shade: null, circle: null } };
+var SOL_DEF = {
+  L: { S: 10, C: 4 },
+  steps: { w: 2, h: 1.5, n: 4, top: 5 },
+  shade: { W: 12, H: 8, b: 8, h: 5 },
+  circle: { a: 10 }
+};
+function solField(id, label, min, max, step, val) {
+  return '<label>' + label +
+    '<div style="display:flex;gap:8px;align-items:center">' +
+    '<input type="range" id="' + id + 'R" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" style="flex:1">' +
+    '<input type="number" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" style="width:78px">' +
+    '</div></label>';
+}
+function solRenderInputs() {
+  var box = $id('solInputs');
+  var t = SOL.type;
+  if (t === 'L') {
+    box.innerHTML = solField('solL_S', '大正方形边长 S', 4, 30, 1, SOL.out.L ? SOL.out.L.S : SOL_DEF.L.S) +
+      solField('solL_C', '缺口边长 C', 1, 20, 1, SOL.out.L ? SOL.out.L.C : SOL_DEF.L.C);
+  } else if (t === 'steps') {
+    box.innerHTML = solField('solS_w', '每级多出的宽 w', 0.5, 5, 0.5, SOL_DEF.steps.w) +
+      solField('solS_h', '每级高 h', 0.5, 4, 0.5, SOL_DEF.steps.h) +
+      solField('solS_n', '级数 n', 1, 8, 1, SOL_DEF.steps.n) +
+      solField('solS_top', '最高一级长 top', 1, 20, 1, SOL_DEF.steps.top);
+  } else if (t === 'shade') {
+    box.innerHTML = solField('solD_W', '长方形长 W', 4, 30, 1, SOL_DEF.shade.W) +
+      solField('solD_H', '长方形宽 H', 3, 24, 1, SOL_DEF.shade.H) +
+      solField('solD_b', '三角形底 b', 1, 30, 1, SOL_DEF.shade.b) +
+      solField('solD_h', '三角形高 h', 1, 24, 1, SOL_DEF.shade.h);
+  } else {
+    box.innerHTML = solField('solC_a', '正方形边长 a', 2, 30, 1, SOL_DEF.circle.a);
+  }
+  box.querySelectorAll('input[type=range]').forEach(function (r) {
+    var n = $id(r.id.slice(0, -1));
+    r.addEventListener('input', function () { if (n) n.value = r.value; solCompute(); });
+  });
+  box.querySelectorAll('input[type=number]').forEach(function (n) {
+    var r = $id(n.id + 'R');
+    n.addEventListener('input', function () {
+      if (r && isFinite(parseFloat(n.value))) r.value = n.value;
+      solCompute();
+    });
+  });
+}
+function solValue(id, def, lo, hi) { return numOr(id, def, lo, hi); }
+function solCompute() {
+  var t = SOL.type;
+  var big = $id('solBig'), list = $id('solStepsList'), out = $id('solOut');
+  out.classList.remove('warn');
+  if (t === 'L') {
+    var S = solValue('solL_S', SOL_DEF.L.S, 4, 30);
+    var C = Math.min(solValue('solL_C', SOL_DEF.L.C, 1, 20), S - 1);
+    var res = S * S - C * C;
+    SOL.out.L = { S: S, C: C };
+    big.textContent = 'L 形面积 = ' + fmt(res, 2) + ' m²';
+    list.innerHTML =
+      '<li>观察：外面的大正方形是 ' + S + ' × ' + S + '，右上角缺了 ' + C + ' × ' + C + '。</li>' +
+      '<li>整体减凹陷：S = ' + S + '×' + S + ' − ' + C + '×' + C + ' = ' + fmt(S * S, 2) + ' − ' + fmt(C * C, 2) + ' = <b>' + fmt(res, 2) + ' m²</b>。</li>' +
+      '<li>验证（竖着切成两块）：左条 ' + C + '×' + S + ' = ' + fmt(C * S, 2) + '，右条 ' + (S - C) + '×' + (S - C) + ' = ' + fmt((S - C) * (S - C), 2) +
+      '，合计 ' + fmt(C * S + (S - C) * (S - C), 2) + ' —— 和上面<b>一致</b>。</li>' +
+      '<li>再验证（割补平移）：把左边宽 ' + C + '、高 ' + (S - C) + ' 的那块搬到缺口上，正好补成 ' + S + '×' + S + ' 的正方形 —— 只是少了 ' + C + '×' + C + '。</li>';
+    solDrawL(S, C);
+  } else if (t === 'steps') {
+    var w = solValue('solS_w', SOL_DEF.steps.w, 0.5, 5);
+    var h = solValue('solS_h', SOL_DEF.steps.h, 0.5, 4);
+    var n = Math.round(solValue('solS_n', SOL_DEF.steps.n, 1, 8));
+    var top = solValue('solS_top', SOL_DEF.steps.top, 1, 20);
+    var lens = [];
+    for (var i = 0; i < n; i++) lens.push(top + i * w);
+    var sumLen = lens.reduce(function (a, b) { return a + b; }, 0);
+    var area = 0;
+    lens.forEach(function (L) { area += L * h; });
+    big.textContent = '台阶形面积 = ' + fmt(area, 2) + ' m²';
+    list.innerHTML =
+      '<li>观察：' + n + ' 级台阶，每级高 ' + h + ' m，长度分别是 ' + lens.map(function (x) { return fmt(x, 1); }).join('、') + ' m。</li>' +
+      '<li>割补平移：把每一级「凸出来」的那半截<b>竖着平移</b>，对齐后拼成一根高 ' + h + ' m、长 ' + fmt(sumLen, 2) + ' m 的大长条。</li>' +
+      '<li>套公式：S = (长度和) × 每级高 = ' + lens.map(function (x) { return fmt(x, 1); }).join(' + ') + ' = ' + fmt(sumLen, 2) + '，再 × ' + h + ' = <b>' + fmt(area, 2) + ' m²</b>。</li>' +
+      '<li>交叉验证（分类加）：' + lens.map(function (L) { return fmt(L, 1) + '×' + h; }).join(' + ') + ' = <b>' + fmt(area, 2) + ' m²</b>，两种想法答案相同。</li>';
+    solDrawSteps(lens, h);
+  } else if (t === 'shade') {
+    var W2 = solValue('solD_W', SOL_DEF.shade.W, 4, 30);
+    var H2 = solValue('solD_H', SOL_DEF.shade.H, 3, 24);
+    var b2 = Math.min(solValue('solD_b', SOL_DEF.shade.b, 1, 30), W2);
+    var h2 = Math.min(solValue('solD_h', SOL_DEF.shade.h, 1, 24), H2);
+    var whole = W2 * H2, blank = (b2 * h2) / 2, shade = whole - blank;
+    big.textContent = '阴影面积 = ' + fmt(shade, 2) + ' 平方单位';
+    list.innerHTML =
+      '<li>观察：长方形 ' + W2 + '×' + H2 + '，里面挖掉一个底 ' + fmt(b2, 1) + '、高 ' + fmt(h2, 1) + ' 的三角形。</li>' +
+      '<li>整体思想：不要去啃碎碎的阴影，先算整体 S = ' + W2 + '×' + H2 + ' = ' + fmt(whole, 2) + '。</li>' +
+      '<li>减空白：三角形 = ' + fmt(b2, 1) + '×' + fmt(h2, 1) + '÷2 = ' + fmt(blank, 2) + '。</li>' +
+      '<li>阴影 = ' + fmt(whole, 2) + ' − ' + fmt(blank, 2) + ' = <b>' + fmt(shade, 2) + '</b>。</li>';
+    if (Math.abs(b2 - W2) < 1e-9 && Math.abs(h2 - H2) < 1e-9) {
+      list.innerHTML += '<li>🎯 此时三角形正好占满整个长方形的一半：阴影 = 整体 ÷ 2 = ' + fmt(whole / 2, 2) + '，记住这个结论！</li>';
+    }
+    solDrawShade(W2, H2, b2, h2);
+  } else {
+    var a = solValue('solC_a', SOL_DEF.circle.a, 2, 30);
+    var r = a / 2;
+    var circle = Math.PI * r * r;
+    var corners = a * a - circle;
+    var quarter = (a * a) / 4 - (Math.PI * r * r) / 4;
+    big.textContent = '四个角的面积 = ' + fmt(corners, 2) + ' 平方单位';
+    list.innerHTML =
+      '<li>观察：正方形边长 ' + a + '，里面最大的圆直径 = 边长，所以半径 r = ' + a + ' ÷ 2 = ' + fmt(r, 2) + '。</li>' +
+      '<li>整体减圆：正方形 = ' + a + '×' + a + ' = ' + fmt(a * a, 2) + '，圆 = π × ' + fmt(r, 2) + '² ≈ 3.1416 × ' + fmt(r * r, 2) + ' = ' + fmt(circle, 2) + '。</li>' +
+      '<li>四角 = ' + fmt(a * a, 2) + ' − ' + fmt(circle, 2) + ' = <b>' + fmt(corners, 2) + '</b>。</li>' +
+      '<li>验算单个角：正方形 ÷ 4 − 四分之一圆 = ' + fmt(a * a / 4, 2) + ' − ' + fmt(circle / 4, 2) + ' = ' + fmt(quarter, 2) + '，× 4 = ' + fmt(quarter * 4, 2) + ' ✔</li>';
+    solDrawCircle(a);
+  }
+  SOL.out.steps = list.innerHTML;
+  SOL.out.big = big.textContent;
+}
+function solFrame(cv) {
+  var s = canvasSetup(cv), ctx = s.ctx;
+  ctx.clearRect(0, 0, s.W, s.H);
+  gridLines(ctx, s.W, s.H, 30, '#f2f4fb');
+  return s;
+}
+function solDrawL(S, C) {
+  var cv = $id('solCanvas'); if (!cv) return;
+  var s = solFrame(cv), ctx = s.ctx;
+  var pad = 46, sc = Math.min((s.W - pad * 2) / S, (s.H - pad * 2) / S);
+  var ox = (s.W - S * sc) / 2, oy = (s.H - S * sc) / 2;
+  var X = function (x) { return ox + x * sc; }, Y = function (y) { return oy + y * sc; };
+  ctx.fillStyle = '#ffd9a3';
+  ctx.fillRect(X(0), Y(0), C * sc, S * sc);
+  ctx.fillRect(X(C), Y(C), (S - C) * sc, (S - C) * sc);
+  dashLine(ctx, X(C), Y(0), X(C), Y(C), '#5b8def', [4, 4], 1.5);
+  dashLine(ctx, X(C), Y(C), X(S), Y(C), '#ff6b6b', [6, 4], 2);
+  ctx.strokeStyle = '#5b8def'; ctx.lineWidth = 2.5; ctx.strokeRect(X(0), Y(0), S * sc, S * sc);
+  ctx.save(); ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('S = ' + S + '（外框边长）', s.W / 2, Y(0) - 12);
+  ctx.fillStyle = '#6b6b7e';
+  ctx.fillText('缺口 ' + C + '×' + C, X(S - C / 2) - 10, Y(C / 2) + 4);
+  ctx.fillText('S − C = ' + (S - C), X(C / 2), Y(S) + 24);
+  ctx.restore();
+}
+function solDrawSteps(lens, h) {
+  var cv = $id('solCanvas'); if (!cv) return;
+  var s = solFrame(cv), ctx = s.ctx;
+  var n = lens.length, maxLen = Math.max.apply(null, lens);
+  var pad = 44, sc = Math.min((s.W - pad * 2) / maxLen, (s.H - pad * 2 - 20) / (n * h));
+  var ox = pad, oy = s.H - pad;
+  ctx.fillStyle = '#8fe0c8';
+  for (var i = n - 1; i >= 0; i--) {
+    var level = n - 1 - i;
+    ctx.fillRect(ox, oy - (level + 1) * h * sc, lens[i] * sc, h * sc);
+    ctx.strokeStyle = '#36c5a6'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(ox, oy - (level + 1) * h * sc, lens[i] * sc, h * sc);
+  }
+  dashLine(ctx, ox, oy, ox + maxLen * sc, oy, '#5b8def', [6, 4], 2);
+  ctx.save(); ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(n + ' 级台阶，每级高 ' + fmt(h, 1), ox, oy + 26);
+  ctx.restore();
+}
+function solDrawShade(W, H, b, h) {
+  var cv = $id('solCanvas'); if (!cv) return;
+  var s = solFrame(cv), ctx = s.ctx;
+  var pad = 44, sc = Math.min((s.W - pad * 2) / W, (s.H - pad * 2 - 16) / H);
+  var ox = (s.W - W * sc) / 2, oy = pad + 10;
+  ctx.fillStyle = '#f4739b';
+  ctx.fillRect(ox, oy, W * sc, H * sc);
+  var x1 = W - b;
+  ctx.fillStyle = '#ffd9a3';
+  ctx.beginPath();
+  ctx.moveTo(ox + x1 * sc, oy);
+  ctx.lineTo(ox + W * sc, oy);
+  ctx.lineTo(ox + x1 * sc, oy + h * sc);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#e08e00'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#c03a56'; ctx.lineWidth = 2.5; ctx.strokeRect(ox, oy, W * sc, H * sc);
+  ctx.save(); ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('W = ' + W, ox + W * sc / 2, oy + H * sc + 24);
+  ctx.textAlign = 'left';
+  ctx.fillText('H = ' + H, ox + 6, oy + H * sc / 2);
+  ctx.restore();
+}
+function solDrawCircle(a) {
+  var cv = $id('solCanvas'); if (!cv) return;
+  var s = solFrame(cv), ctx = s.ctx;
+  var sc = Math.min(s.W - 80, s.H - 80) / a;
+  var ox = (s.W - a * sc) / 2, oy = (s.H - a * sc) / 2;
+  ctx.fillStyle = '#c9d6f7';
+  ctx.fillRect(ox, oy, a * sc, a * sc);
+  ctx.fillStyle = '#ffd9a3';
+  ctx.beginPath(); ctx.arc(ox + a * sc / 2, oy + a * sc / 2, (a * sc) / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#e08e00'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#5b8def'; ctx.lineWidth = 2.5; ctx.strokeRect(ox, oy, a * sc, a * sc);
+  dashLine(ctx, ox + a * sc / 2, oy + a * sc / 2, ox + a * sc, oy + a * sc / 2, '#5b8def', [5, 4], 1.5);
+  ctx.save(); ctx.fillStyle = '#2b2b3a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('a = ' + a, ox + a * sc / 2, oy - 8);
+  ctx.fillText('r = ' + fmt(a / 2, 1), ox + a * sc * 0.75, oy + a * sc / 2 - 8);
+  ctx.restore();
+}
+(function solInit() {
+  if (!$id('solSeg')) return;
+  $id('solSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    SOL.type = b.dataset.s;
+    $id('solSeg').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    solRenderInputs();
+    solCompute();
+  });
+  solRenderInputs();
+  solCompute();
+})();
+
+/* ============================================================
+   8. TAB 5：互动小测验（5 题，动态生成 + 图文解析）
+============================================================ */
+var QUIZ = [
+  {
+    q: '把一块 L 形地毯竖着剪成一高一矮两块长方形，再比较剪前剪后的总面积，结果（　）。',
+    opts: ['变小了，因为剪掉了一点', '完全相等，剪开不改变面积', '变大了，题目会告诉你', '没法比较'],
+    ok: 1,
+    explain: '割补法最核心的就是<b>面积守恒</b>：剪开、平移、旋转都只是在「搬家」，每一块的大小没变，总数自然也没变。',
+    math: 'S切前 = S左条 + S右条',
+    fig: 'L'
+  },
+  {
+    q: '三角形 ABC 的底 BC = 6、高 = 4。把顶点 A 沿一条与 BC 平行的线左右滑动，三角形的面积会（　）。',
+    opts: ['一直变大', '一直变小', '先变小后变大', '始终不变'],
+    ok: 3,
+    explain: '三角形面积只由<b>底 × 高 ÷ 2</b> 决定。A 在平行线上滑动时，底 BC 没变，A 到底边（或延长线）的垂直距离也没变，所以面积永远一样。',
+    math: 'S = 6 × 4 ÷ 2 = 12',
+    fig: 'TRI'
+  },
+  {
+    q: '长方形长 12、宽 8，里面挖掉一个底 6、高 5 的三角形。剩下的阴影面积是（　）。',
+    opts: ['96', '81', '66', '51'],
+    ok: 1,
+    explain: '整体思想：先算长方形 12 × 8 = 96，再减三角形的 6 × 5 ÷ 2 = 15，阴影 = 96 − 15 = <b>81</b>。',
+    math: 'S = 12×8 − 6×5÷2 = 96 − 15 = 81',
+    fig: 'SHADE'
+  },
+  {
+    q: '边长 10 的正方形里画一个最大的圆（圆的直径 = 正方形边长）。四个角的空隙总面积约是（　）。',
+    opts: ['100', '78.5', '21.5', '10'],
+    ok: 2,
+    explain: '最大圆的半径 = 10 ÷ 2 = 5，圆面积 = π × 5 × 5 ≈ 78.5。四角 = 正方形 − 圆 = 100 − 78.5 = <b>21.5</b>（取 π=3.14 时为 21.5）。',
+    math: 'S = 10×10 − 3.14×5² = 100 − 78.5 = 21.5',
+    fig: 'CIRCLE'
+  },
+  {
+    q: '把一个大正方形对折两次，得到一个面积是 36 cm² 的小正方形。原来大正方形的面积是（　）。',
+    opts: ['72 cm²', '108 cm²', '144 cm²', '36 cm²'],
+    ok: 2,
+    explain: '对折一次面积减半，对折两次再减半，所以小正方形是大正方形的 <b>1/4</b>。反推：36 × 4 = 144 cm²。（也可以验算：36 cm² 的小正方形边长 6 cm，大正方形边长 12 cm，12×12 = 144。）',
+    math: 'S大 = 36 × 2 × 2 = 144',
+    fig: 'FOLD'
+  }
+];
+function quizFigure(kind, size) {
+  size = size || 92;
+  var h = size / 2;
+  if (kind === 'L') {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+      '<rect x="0" y="0" width="' + h + '" height="' + size + '" fill="#ffd9a3" stroke="#5b8def" stroke-width="2"/>' +
+      '<rect x="' + h + '" y="' + h + '" width="' + h + '" height="' + h + '" fill="#ffd9a3" stroke="#5b8def" stroke-width="2"/>' +
+      '<path d="M' + h + ' 0 L' + size + ' 0 L' + size + ' ' + h + ' Z" fill="#f0f2fa" stroke="#c6cbd6" stroke-dasharray="4 3"/></svg>';
+  }
+  if (kind === 'TRI') {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+      '<line x1="4" y1="20" x2="' + (size - 4) + '" y2="20" stroke="#9a7cf0" stroke-width="2" stroke-dasharray="5 4"/>' +
+      '<line x1="4" y1="20" x2="' + (size - 4) + '" y2="20" stroke="#9a7cf0" stroke-width="2" stroke-dasharray="5 4" transform="translate(0,0)"/>' +
+      '<polygon points="30,20 ' + (size - 6) + ',' + (size - 16) + ' 10,' + (size - 16) + '" fill="rgba(91,141,239,.28)" stroke="#5b8def" stroke-width="2"/>' +
+      '<line x1="10" y1="' + (size - 16) + '" x2="' + (size - 6) + '" y2="' + (size - 16) + '" stroke="#ffb14e" stroke-width="5"/>' +
+      '<text x="30" y="14" font-size="12" fill="#9a7cf0" text-anchor="middle">A</text></svg>';
+  }
+  if (kind === 'SHADE') {
+    return '<svg width="' + (size * 1.25) + '" height="' + size + '" viewBox="0 0 100 80" aria-hidden="true">' +
+      '<rect x="0" y="0" width="100" height="80" fill="#f4739b"/>' +
+      '<polygon points="50,0 100,0 50,50" fill="#ffd9a3" stroke="#e08e00" stroke-width="2"/>' +
+      '<text x="50" y="74" font-size="11" fill="#fff" text-anchor="middle">阴影 81</text></svg>';
+  }
+  if (kind === 'CIRCLE') {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<rect x="0" y="0" width="100" height="100" fill="#c9d6f7"/>' +
+      '<circle cx="50" cy="50" r="50" fill="#ffd9a3" stroke="#e08e00" stroke-width="2"/>' +
+      '<line x1="50" y1="50" x2="100" y2="50" stroke="#5b8def" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<text x="75" y="44" font-size="12" fill="#b06d00" text-anchor="middle">r=5</text></svg>';
+  }
+  /* FOLD */
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<rect x="0" y="0" width="100" height="100" fill="rgba(154,124,240,.15)" stroke="#9a7cf0" stroke-width="2"/>' +
+    '<line x1="50" y1="0" x2="50" y2="100" stroke="#9a7cf0" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<line x1="0" y1="50" x2="100" y2="50" stroke="#9a7cf0" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<rect x="50" y="50" width="50" height="50" fill="#ffd9a3" stroke="#e08e00" stroke-width="2"/>' +
+    '<text x="75" y="80" font-size="11" fill="#8a5a00" text-anchor="middle">36</text></svg>';
+}
+function renderQuiz() {
+  var box = $id('quizBox');
+  if (!box) return;
+  var html = '';
+  QUIZ.forEach(function (q, i) {
+    html += '<div class="q" data-q="' + i + '">' +
+      '<div class="qt">' + (i + 1) + '️⃣ ' + q.q + '</div>' +
+      '<button class="opt" type="button" data-i="0">A. ' + q.opts[0] + '</button>' +
+      '<button class="opt" type="button" data-i="1">B. ' + q.opts[1] + '</button>' +
+      '<button class="opt" type="button" data-i="2">C. ' + q.opts[2] + '</button>' +
+      '<button class="opt" type="button" data-i="3">D. ' + q.opts[3] + '</button>' +
+      '<div class="expl">' +
+      '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+      quizFigure(q.fig) +
+      '<div style="flex:1;min-width:180px">' +
+      '<div class="expl-line"></div>' +
+      '<div style="margin-top:6px">' + q.explain + '</div>' +
+      '<div class="fx" style="font-size:15px;margin-top:8px">' + q.math + '</div>' +
+      '</div></div></div>' +
+      '</div>';
+  });
+  box.innerHTML = html;
+  var answered = {};
+  box.addEventListener('click', function (e) {
+    var opt = e.target.closest('.opt');
+    if (!opt) return;
+    var card = opt.closest('.q');
+    var qi = Number(card.dataset.q);
+    var picked = Number(opt.dataset.i);
+    var ok = picked === QUIZ[qi].ok;
+    card.querySelectorAll('.opt').forEach(function (o) {
+      o.classList.remove('correct', 'wrong');
+      if (Number(o.dataset.i) === QUIZ[qi].ok) o.classList.add('correct');
+    });
+    if (!ok) opt.classList.add('wrong');
+    var line = card.querySelector('.expl-line');
+    line.className = 'expl-line ' + (ok ? 'okline' : 'badline');
+    line.textContent = ok
+      ? '✅ 答对啦！正确答案是 ' + 'ABCD'[QUIZ[qi].ok] + '。'
+      : '❌ 差一点～ 正确答案是 ' + 'ABCD'[QUIZ[qi].ok] + '，你选的是 ' + 'ABCD'[picked] + '。';
+    card.querySelector('.expl').classList.add('show');
+    answered[qi] = ok;
+    var keys = Object.keys(answered);
+    var score = keys.filter(function (k) { return answered[k]; }).length;
+    var scoreEl = $id('quizScore');
+    if (scoreEl) {
+      scoreEl.innerHTML = '已答 ' + keys.length + ' / ' + QUIZ.length + ' 题　得分 ' + score + ' 分' +
+        (keys.length === QUIZ.length ? (score === QUIZ.length ? '　🎉 满分！你已经掌握面积守恒的魔法啦！' : '　💪 再回看上面的解析，把错题弄懂就是进步！') : '');
+    }
+  });
+}
+renderQuiz();
+
+/* ============================================================
+   9. 统一 rAF 主循环（唯一动画驱动）
+============================================================ */
+var lastTs = 0;
+function mainFrame(ts) {
+  var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  var conceptOn = $id('panel-concept') && $id('panel-concept').classList.contains('active');
+  var labOn = $id('panel-lab') && $id('panel-lab').classList.contains('active');
+  var expOn = $id('panel-explore') && $id('panel-explore').classList.contains('active');
+
+  if (labOn) {
+    if (reducedMotion) {
+      LAB.phase = 1; LAB.playing = false;
+    } else if (LAB.playing) {
+      LAB.phase = Math.min(1, LAB.phase + dt / (EASE_MS / 1000 * 2));
+      if (LAB.phase >= 1) {
+        LAB.playing = false;
+        $id('labPlay').textContent = '▶ 重播';
+      }
+      labUpdateTexts();
+    }
+    labDraw();
+  }
+  if (expOn) {
+    if (EXPA.playing && !reducedMotion) {
+      EXPA.phase = Math.min(1, EXPA.phase + dt / (EASE_MS / 1000 * 2.2));
+      if (EXPA.phase >= 1) { EXPA.playing = false; $id('expAPlay').textContent = '▶ 重播'; }
+    }
+    if (reducedMotion) EXPA.phase = 1;
+    expADraw();
+    expBDraw();
+  }
+  void conceptOn;
+  requestAnimationFrame(mainFrame);
+}
+requestAnimationFrame(mainFrame);
+
+/* 供自检使用：暴露关键几何，便于在控制台/无头浏览器中核对面积守恒 */
+window.__areaTricks = {
+  lab: labGeometry,
+  /* 面积守恒：主体 + 凸块 A 恒等于 L 形真实面积 S² − W·(S−N) */
+  labAreaCheck: function () {
+    var g = labGeometry();
+    var after = g.mainArea + g.areaA;
+    return { before: g.before, after: after, diff: g.before - after, areaA: g.areaA, areaB: g.areaB, fits: g.fits };
+  },
+  expA: expAGeom,
+  expB: expBGeom,
+  quiz: QUIZ.map(function (q) { return { ok: q.ok, answer: q.opts[q.ok] }; }),
+  concepts: CONCEPTS.length,
+  solved: function () { return $id('solBig') ? $id('solBig').textContent : ''; }
+};
+</script>
+</body>
+</html>

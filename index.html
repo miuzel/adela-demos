@@ -48,6 +48,13 @@
           {icon:'🐔', title:'鸡兔同笼与假设法', desc:'趣味“全体动物听口令抬起两只脚”金鸡独立动画、脚数递减计数器与面积假设法。', href:'demos/chicken-rabbit/index.html'},
           {icon:'🕊️', title:'抽屉原理与最不利原则', desc:'小球/苹果分配进抽屉，动画演示“最倒霉的最不利原则”并自动高亮鸽巢抽屉。', href:'demos/pigeonhole/index.html'}
         ]
+      },
+      {
+        name: '小学奥数 · 巧算面积',
+        id: 'area-tricks',
+        demos: [
+          {icon:'✂️', title:'巧算面积·割补与等积变换', desc:'拖拽裁切线把 L 形割补拼成正方形，面积守恒实时回显；整体减空白与等底等高滑动演示，配四类题型求解器与闯关测验。', href:'demos/area-tricks/index.html'}
+        ]
       }
     ];
     const allDemos = topics.flatMap(topic => topic.demos.map(demo => ({...demo, topic:topic.name})));
